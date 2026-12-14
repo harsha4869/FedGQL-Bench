@@ -1,0 +1,74 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Stubs ──────────────────────────────────────────────────
+
+type Vehicle @key(fields: "vehicleId", resolvable: false) {
+  vehicleId: ID!
+}
+
+type ServiceRecord @key(fields: "serviceId", resolvable: false) {
+  serviceId: ID!
+}
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum WarrantyType {
+  BASIC
+  POWERTRAIN
+  CORROSION
+  HYBRID_BATTERY
+  EV_BATTERY
+  EXTENDED
+  CERTIFIED_PREOWNED
+}
+
+enum WarrantyStatus {
+  ACTIVE
+  EXPIRED
+  VOIDED
+}
+
+enum ClaimStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  DENIED
+  PAID
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type Warranty @key(fields: "warrantyId") {
+  warrantyId: ID!
+  vehicle: Vehicle!
+  warrantyType: WarrantyType!
+  startDate: String!
+  endDate: String!
+  mileageLimit: Int
+  status: WarrantyStatus!
+  claims: [WarrantyClaim!]!
+  createdAt: String!
+}
+
+type WarrantyClaim @key(fields: "claimId") {
+  claimId: ID!
+  warranty: Warranty!
+  serviceRecord: ServiceRecord!
+  claimDate: String!
+  claimStatus: ClaimStatus!
+  customerCost: Float!
+  oemCost: Float!
+  denialReason: String
+  approvedDate: String
+  createdAt: String!
+  updatedAt: String!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  warranty(warrantyId: ID!): Warranty
+  warranties(vehicleId: ID!, status: WarrantyStatus): [Warranty!]!
+  warrantyClaim(claimId: ID!): WarrantyClaim
+  warrantyClaims(warrantyId: ID, claimStatus: ClaimStatus): [WarrantyClaim!]!
+}

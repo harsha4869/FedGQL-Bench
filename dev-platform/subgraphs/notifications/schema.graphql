@@ -1,0 +1,52 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Issue @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type PullRequest @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Release @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Discussion @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type Notification {
+  id: ID!
+  user: User!
+  repository: Repository
+  reason: String!
+  isUnread: Boolean
+  isDone: Boolean
+  updatedAt: String!
+  lastReadAt: String
+  createdAt: String!
+
+  # Exactly one of these will be non-null
+  issue: Issue
+  pullRequest: PullRequest
+  commitSha: String
+  release: Release
+  discussion: Discussion
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  notifications(userId: ID!, unreadOnly: Boolean, limit: Int = 20): [Notification!]!
+  notification(id: ID!): Notification
+}

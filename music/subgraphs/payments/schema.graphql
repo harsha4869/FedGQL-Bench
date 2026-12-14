@@ -1,0 +1,107 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires"])
+
+type Query {
+  subscription(id: ID!): Subscription
+  subscriptions(userId: ID!): [Subscription!]!
+  paymentMethod(id: ID!): PaymentMethod
+  paymentMethods(userId: ID!): [PaymentMethod!]!
+  invoice(id: ID!): SubscriptionInvoice
+  billingAttempt(id: ID!): BillingAttempt
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  subscriptions: [Subscription!]!
+  paymentMethods: [PaymentMethod!]!
+  paymentTransactions: [PaymentTransaction!]!
+  familyPlanMemberships: [FamilyPlanMember!]!
+}
+
+type Subscription @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  user: User!
+  planType: String!
+  status: String!
+  startDate: String!
+  endDate: String
+  autoRenew: Boolean!
+  createdAt: String!
+  updatedAt: String!
+
+  invoices: [SubscriptionInvoice!]!
+  billingAttempts: [BillingAttempt!]!
+  paymentTransactions: [PaymentTransaction!]!
+  familyPlanMembers: [FamilyPlanMember!]!
+}
+
+type FamilyPlanMember {
+  familyPlanId: ID!
+  familyPlan: Subscription!
+  memberUserId: ID!
+  memberUser: User!
+  invitedBy: ID!
+  inviter: User!
+  role: String!
+  joinedAt: String!
+}
+
+type SubscriptionInvoice @key(fields: "id") {
+  id: ID!
+  subscriptionId: ID!
+  subscription: Subscription!
+  amount: Float!
+  currency: String!
+  status: String!
+  dueDate: String!
+  paidAt: String
+  createdAt: String!
+
+  billingAttempts: [BillingAttempt!]!
+  paymentTransactions: [PaymentTransaction!]!
+}
+
+type PaymentMethod @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  user: User!
+  methodType: String!
+  provider: String
+  lastFour: String
+  expiryDate: String
+  isDefault: Boolean!
+  createdAt: String!
+
+  billingAttempts: [BillingAttempt!]!
+  paymentTransactions: [PaymentTransaction!]!
+}
+
+type BillingAttempt {
+  id: ID!
+  subscriptionId: ID!
+  subscription: Subscription!
+  invoiceId: ID
+  invoice: SubscriptionInvoice
+  paymentMethodId: ID
+  paymentMethod: PaymentMethod
+  status: String!
+  failureReason: String
+  attemptedAt: String!
+}
+
+type PaymentTransaction {
+  id: ID!
+  userId: ID!
+  user: User!
+  paymentId: ID
+  paymentMethod: PaymentMethod
+  subscriptionId: ID
+  subscription: Subscription
+  invoiceId: ID
+  invoice: SubscriptionInvoice
+  amount: Float!
+  currency: String!
+  status: String!
+  transactionDate: String!
+}

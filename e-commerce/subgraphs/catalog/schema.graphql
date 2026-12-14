@@ -1,0 +1,106 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+type Seller @key(fields: "sellerId", resolvable: false) {
+  sellerId: ID!
+}
+
+type Category @key(fields: "categoryId") {
+  categoryId: ID!
+  name: String!
+  slug: String!
+  description: String
+  parentId: ID
+  parent: Category
+  children: [Category!]!
+  imageUrl: String
+  displayOrder: Int!
+  isActive: Boolean!
+  createdAt: String!
+}
+
+type Brand @key(fields: "brandId") {
+  brandId: ID!
+  name: String!
+  slug: String!
+  logoUrl: String
+  description: String
+  website: String
+  isActive: Boolean!
+  createdAt: String!
+}
+
+type Product @key(fields: "productId") {
+  productId: ID!
+  seller: Seller!
+  brand: Brand
+  category: Category!
+  name: String!
+  slug: String!
+  shortDescription: String
+  description: String
+  basePrice: Float!
+  salePrice: Float
+  costPrice: Float
+  sku: String
+  weightLbs: Float
+  lengthIn: Float
+  widthIn: Float
+  heightIn: Float
+  material: String
+  assemblyRequired: Boolean!
+  isActive: Boolean!
+  isFeatured: Boolean!
+  avgRating: Float!
+  reviewCount: Int!
+  viewCount: Int!
+  createdAt: String!
+  updatedAt: String!
+  variants: [ProductVariant!]!
+  images: [ProductImage!]!
+  attributes: [ProductAttribute!]!
+  additionalCategories: [Category!]!
+}
+
+type ProductVariant @key(fields: "variantId") {
+  variantId: ID!
+  productId: ID!
+  variantName: String!
+  color: String
+  size: String
+  finish: String
+  sku: String
+  price: Float!
+  stockQty: Int!
+  weightLbs: Float
+  isActive: Boolean!
+  createdAt: String!
+}
+
+type ProductImage {
+  imageId: ID!
+  productId: ID!
+  variantId: ID
+  imageUrl: String!
+  altText: String
+  isPrimary: Boolean!
+  sortOrder: Int!
+  createdAt: String!
+}
+
+type ProductAttribute {
+  attributeId: ID!
+  productId: ID!
+  attrName: String!
+  attrValue: String!
+}
+
+type Query {
+  product(productId: ID!): Product
+  products(categoryId: ID, sellerId: ID, brandId: ID, isActive: Boolean, isFeatured: Boolean, minPrice: Float, maxPrice: Float): [Product!]!
+  productVariant(variantId: ID!): ProductVariant
+  category(categoryId: ID!): Category
+  categories(parentId: ID, isActive: Boolean): [Category!]!
+  brand(brandId: ID!): Brand
+  brands(isActive: Boolean): [Brand!]!
+  searchProducts(query: String!): [Product!]!
+}

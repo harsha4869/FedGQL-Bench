@@ -1,0 +1,68 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type Airport @key(fields: "id", resolvable: false) { id: ID! }
+type Country @key(fields: "id", resolvable: false) { id: ID! }
+
+enum FlightInstanceStatus { SCHEDULED  DELAYED  CANCELLED  COMPLETED }
+enum CabinClass { ECONOMY  BUSINESS  FIRST }
+
+type Airline @key(fields: "id") {
+  id: ID!
+  airlineName: String!
+  airlineCode: String!
+  logoUrl: String
+  country: Country
+  isActive: Boolean!
+}
+
+type Flight @key(fields: "id") {
+  id: ID!
+  airline: Airline!
+  flightNumber: String!
+  departureAirport: Airport!
+  arrivalAirport: Airport!
+  departureTime: String!
+  arrivalTime: String!
+  durationMinutes: Int!
+  aircraftType: String
+  isActive: Boolean!
+  instances(dateFrom: String, dateTo: String, status: FlightInstanceStatus, limit: Int, offset: Int): [FlightInstance!]!
+}
+
+type FlightInstance @key(fields: "id") {
+  id: ID!
+  flight: Flight!
+  flightDate: String!
+  economyPrice: Float!
+  businessPrice: Float
+  firstClassPrice: Float
+  availableEconomy: Int!
+  availableBusiness: Int!
+  availableFirst: Int!
+  status: FlightInstanceStatus!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input SearchFlightsInput {
+  departureAirportId: ID
+  arrivalAirportId: ID
+  departureDate: String
+  cabinClass: CabinClass
+  passengers: Int
+  maxPrice: Float
+  airlineId: ID
+  limit: Int
+  offset: Int
+}
+
+type Query {
+  airline(id: ID!): Airline
+  airlines(activeOnly: Boolean): [Airline!]!
+  flight(id: ID!): Flight
+  flightByNumber(flightNumber: String!): Flight
+  flightInstance(id: ID!): FlightInstance
+  searchFlights(input: SearchFlightsInput!): [FlightInstance!]!
+}

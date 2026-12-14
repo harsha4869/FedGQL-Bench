@@ -1,0 +1,145 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  wirecutterCategory(categoryId: ID!): WirecutterCategory
+  product(productId: ID!): Product
+  productReview(reviewId: ID!): ProductReview
+  deal(dealId: ID!): Deal
+  affiliateClick(clickId: ID!): AffiliateClick
+}
+
+type WirecutterCategory @key(fields: "categoryId") {
+  categoryId: ID!
+  name: String!
+  slug: String!
+  parentCategory: WirecutterCategory
+  parentCategoryId: ID
+  description: String
+  iconUrl: String
+  isActive: Boolean!
+  createdAt: DateTime!
+  subcategories: [WirecutterCategory!]!
+  products: [Product!]!
+  reviews: [ProductReview!]!
+}
+
+type Product @key(fields: "productId") {
+  productId: ID!
+  name: String!
+  slug: String!
+  brand: String
+  modelNumber: String
+  category: WirecutterCategory!
+  categoryId: ID!
+  description: String
+  imageUrl: String
+  msrpCents: Int
+  currency: Currency!
+  currencyCode: String!
+  specifications: String
+  isActive: Boolean!
+  createdAt: DateTime!
+  reviewPicks: [ProductReviewPick!]!
+  deals: [Deal!]!
+  affiliateClicks: [AffiliateClick!]!
+}
+
+type ProductReview @key(fields: "reviewId") {
+  reviewId: ID!
+  article: Article!
+  articleId: ID!
+  category: WirecutterCategory!
+  categoryId: ID!
+  reviewType: ReviewType!
+  lastTestedAt: Date
+  lastUpdatedAt: DateTime
+  leadReviewer: Staff
+  leadReviewerId: ID
+  createdAt: DateTime!
+  picks: [ProductReviewPick!]!
+  affiliateClicks: [AffiliateClick!]!
+}
+
+enum ReviewType {
+  BUYING_GUIDE
+  SINGLE_REVIEW
+  COMPARISON
+  DEAL_ALERT
+}
+
+type ProductReviewPick @key(fields: "reviewId productId") {
+  review: ProductReview!
+  reviewId: ID!
+  product: Product!
+  productId: ID!
+  pickType: PickType!
+  pickHeadline: String
+  pickSummary: String
+  displayOrder: Int!
+}
+
+enum PickType {
+  TOP_PICK
+  RUNNER_UP
+  BUDGET_PICK
+  UPGRADE_PICK
+  ALSO_GREAT
+}
+
+type Deal @key(fields: "dealId") {
+  dealId: ID!
+  product: Product!
+  productId: ID!
+  retailer: String!
+  dealUrl: String!
+  originalPriceCents: Int
+  dealPriceCents: Int!
+  discountPercent: Float
+  currency: Currency!
+  currencyCode: String!
+  isActive: Boolean!
+  startedAt: DateTime!
+  expiresAt: DateTime
+  createdAt: DateTime!
+  affiliateClicks: [AffiliateClick!]!
+}
+
+type AffiliateClick @key(fields: "clickId") {
+  clickId: ID!
+  deal: Deal
+  dealId: ID
+  product: Product
+  productId: ID
+  review: ProductReview
+  reviewId: ID
+  user: User
+  userId: ID
+  sessionId: String
+  retailer: String!
+  clickUrl: String!
+  referrerPage: String
+  converted: Boolean
+  commissionCents: Int
+  clickedAt: DateTime!
+}
+
+# Entity stubs
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type Currency @key(fields: "currencyCode") {
+  currencyCode: String!
+}

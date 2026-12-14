@@ -1,0 +1,89 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  syndicationPartner(partnerId: ID!): SyndicationPartner
+  syndicationDeal(dealId: ID!): SyndicationDeal
+  contentLicense(licenseId: ID!): ContentLicense
+}
+
+type SyndicationPartner @key(fields: "partnerId") {
+  partnerId: ID!
+  name: String!
+  partnerType: PartnerType!
+  contactEmail: String
+  contractStart: Date
+  contractEnd: Date
+  isActive: Boolean!
+  createdAt: DateTime!
+  deals: [SyndicationDeal!]!
+  licenses: [ContentLicense!]!
+}
+
+enum PartnerType {
+  NEWSPAPER
+  DIGITAL
+  BROADCAST
+  EDUCATION
+  AGGREGATOR
+}
+
+type SyndicationDeal @key(fields: "dealId") {
+  dealId: ID!
+  partner: SyndicationPartner!
+  partnerId: ID!
+  dealType: DealType!
+  sectionsIncluded: [ID!]
+  articleLimit: Int
+  feeType: FeeType!
+  feeAmountCents: Int
+  revenueSharePct: Float
+  validFrom: Date!
+  validUntil: Date!
+  isActive: Boolean!
+  createdAt: DateTime!
+  licenses: [ContentLicense!]!
+}
+
+enum DealType {
+  PER_ARTICLE
+  SECTION_FEED
+  FULL_ACCESS
+  CUSTOM
+}
+
+enum FeeType {
+  FLAT_MONTHLY
+  PER_ARTICLE
+  REVENUE_SHARE
+}
+
+type ContentLicense @key(fields: "licenseId") {
+  licenseId: ID!
+  article: Article!
+  articleId: ID!
+  partner: SyndicationPartner!
+  partnerId: ID!
+  deal: SyndicationDeal
+  dealId: ID
+  licenseType: LicenseType!
+  feeCents: Int
+  licensedAt: DateTime!
+  expiresAt: DateTime
+}
+
+enum LicenseType {
+  REPRINT
+  DIGITAL
+  EXCERPT
+  TRANSLATION
+  EDUCATIONAL
+}
+
+# Entity stub
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}

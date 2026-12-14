@@ -1,0 +1,45 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") {
+  id: ID!
+  supportTickets(status: TicketStatus, limit: Int, offset: Int): [SupportTicket!]!
+}
+
+type Booking @key(fields: "id") {
+  id: ID!
+  supportTickets: [SupportTicket!]!
+}
+
+enum TicketPriority { LOW  MEDIUM  HIGH  URGENT }
+enum TicketStatus { OPEN  IN_PROGRESS  RESOLVED  CLOSED }
+
+type SupportTicket @key(fields: "id") {
+  id: ID!
+  user: User!
+  booking: Booking
+  subject: String!
+  description: String!
+  priority: TicketPriority!
+  status: TicketStatus!
+  assignedTo: User
+  messages: [SupportMessage!]!
+  createdAt: String!
+  resolvedAt: String
+  updatedAt: String!
+}
+
+type SupportMessage {
+  id: ID!
+  ticket: SupportTicket!
+  sender: User!
+  messageText: String!
+  attachmentUrl: String
+  createdAt: String!
+}
+
+type Query {
+  supportTicket(id: ID!): SupportTicket
+  supportTickets(userId: ID, status: TicketStatus, priority: TicketPriority, limit: Int, offset: Int): [SupportTicket!]!
+}

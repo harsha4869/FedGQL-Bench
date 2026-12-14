@@ -1,0 +1,34 @@
+[cot] 800 to run (0 done) via google-ai-studio/flex
+25/800  23s  tokens in 175183 out 21404  cost $0.105
+50/800  49s  tokens in 337942 out 36321  cost $0.194
+75/800  60s  tokens in 463471 out 50588  cost $0.268
+100/800  108s  tokens in 633516 out 67172  cost $0.361
+125/800  183s  tokens in 769597 out 82107  cost $0.438
+150/800  198s  tokens in 911860 out 96782  cost $0.518
+175/800  225s  tokens in 1065802 out 109677  cost $0.594
+200/800  241s  tokens in 1234029 out 125048  cost $0.685
+225/800  303s  tokens in 1397190 out 139249  cost $0.765
+250/800  311s  tokens in 1495053 out 148822  cost $0.816
+275/800  329s  tokens in 1634816 out 164047  cost $0.895
+300/800  354s  tokens in 1845243 out 180721  cost $0.998
+325/800  445s  tokens in 2237872 out 224896  cost $1.203
+350/800  445s  tokens in 2237872 out 224896  cost $1.203
+375/800  466s  tokens in 2291037 out 230420  cost $1.233
+400/800  486s  tokens in 2476399 out 249527  cost $1.320
+425/800  537s  tokens in 2706160 out 270833  cost $1.419
+450/800  549s  tokens in 2801229 out 282071  cost $1.466
+475/800  593s  tokens in 3046912 out 310860  cost $1.592
+500/800  595s  tokens in 3073229 out 314187  cost $1.608
+525/800  622s  tokens in 3296635 out 343383  cost $1.728
+550/800  631s  tokens in 3379487 out 352669  cost $1.772
+575/800  643s  tokens in 3486412 out 365482  cost $1.832
+600/800  664s  tokens in 3691474 out 388422  cost $1.942
+625/800  693s  tokens in 3924648 out 417873  cost $2.063
+650/800  696s  tokens in 3957644 out 420593  cost $2.074
+675/800  711s  tokens in 4079297 out 436477  cost $2.141
+700/800  726s  tokens in 4204739 out 452882  cost $2.202
+725/800  742s  tokens in 4392782 out 469772  cost $2.280
+750/800  768s  tokens in 4560907 out 489925  cost $2.371
+775/800  781s  tokens in 4710801 out 505348  cost $2.447
+800/800  795s  tokens in 4807334 out 517271  cost $2.505
+done: 800 rows, tokens in 4807334 out 517271, cost $2.505

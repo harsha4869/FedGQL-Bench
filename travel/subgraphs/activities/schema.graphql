@@ -1,0 +1,38 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type City @key(fields: "id", resolvable: false) { id: ID! }
+
+enum ActivityCategory { TOUR  ATTRACTION  ADVENTURE  CULTURAL  FOOD  NIGHTLIFE }
+
+type Activity @key(fields: "id") {
+  id: ID!
+  activityName: String!
+  description: String
+  city: City!
+  category: ActivityCategory!
+  durationHours: Float
+  pricePerPerson: Float!
+  maxParticipants: Int
+  providerName: String
+  imageUrl: String
+  avgRating: Float
+  isActive: Boolean!
+  createdAt: String!
+}
+
+input SearchActivitiesInput {
+  cityId: ID
+  category: ActivityCategory
+  date: String
+  maxPrice: Float
+  minRating: Float
+  limit: Int
+  offset: Int
+}
+
+type Query {
+  activity(id: ID!): Activity
+  searchActivities(input: SearchActivitiesInput!): [Activity!]!
+}

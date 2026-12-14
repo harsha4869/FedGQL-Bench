@@ -1,0 +1,87 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+scalar DateTime
+
+enum DisputeType {
+  ITEM_NOT_RECEIVED
+  UNAUTHORIZED
+  NOT_AS_DESCRIBED
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  ESCALATED
+  CLOSED
+}
+
+enum EvidenceType {
+  SCREENSHOT
+  RECEIPT
+  TRACKING
+  CORRESPONDENCE
+}
+
+enum DisputeOutcome {
+  BUYER_FAVOR
+  SELLER_FAVOR
+  SPLIT
+  DISMISSED
+}
+
+enum ResolverType {
+  AGENT
+  SYSTEM
+  ESCALATION
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  filedDisputes: [Dispute!]!
+}
+
+type Transaction @key(fields: "id") {
+  id: ID!
+  disputes: [Dispute!]!
+}
+
+type Dispute @key(fields: "id") {
+  id: ID!
+  transaction: Transaction!
+  filedBy: User!
+  type: DisputeType!
+  status: DisputeStatus!
+  reason: String
+  filedAt: DateTime!
+  deadline: DateTime!
+  evidence: [DisputeEvidence!]!
+  resolution: Resolution
+}
+
+type DisputeEvidence {
+  id: ID!
+  dispute: Dispute!
+  submittedBy: User!
+  type: EvidenceType!
+  contentUrl: String!
+  submittedAt: DateTime!
+}
+
+type Resolution {
+  id: ID!
+  dispute: Dispute!
+  outcome: DisputeOutcome!
+  resolvedBy: ResolverType!
+  refundAmount: Float!
+  notes: String
+  resolvedAt: DateTime!
+}
+
+type Query {
+  dispute(id: ID!): Dispute
+  disputes(status: DisputeStatus, type: DisputeType, filedById: ID, limit: Int = 20, offset: Int = 0): [Dispute!]!
+  disputesByTransaction(transactionId: ID!): [Dispute!]!
+  disputesExpiringBefore(deadline: DateTime!, limit: Int = 20): [Dispute!]!
+  resolution(id: ID!): Resolution
+}

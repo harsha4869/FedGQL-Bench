@@ -1,0 +1,55 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type Property @key(fields: "id") { id: ID! }
+
+type Neighborhood @key(fields: "id") {
+  id: ID!
+  name: String!
+  city: String!
+  state: String!
+  medianHomePrice: Float
+  medianRent: Float
+  walkScore: Int
+  transitScore: Int
+  bikeScore: Int
+  crimeGrade: String
+  description: String
+  schools: [School!]!
+  updatedAt: String
+}
+
+type School @key(fields: "id") {
+  id: ID!
+  name: String!
+  schoolType: SchoolType!
+  gradeRange: String
+  rating: Int
+  totalStudents: Int
+  studentTeacherRatio: Float
+  city: String
+  state: String
+  zipCode: String
+  latitude: Float
+  longitude: Float
+  districtName: String
+}
+
+type PropertySchoolAssignment {
+  school: School!
+  distanceMiles: Float
+  isAssigned: Boolean!
+}
+
+enum SchoolType { ELEMENTARY MIDDLE HIGH PRIVATE CHARTER }
+
+extend type Property {
+  neighborhood: Neighborhood
+  nearbySchools: [PropertySchoolAssignment!]!
+}
+
+type Query {
+  neighborhood(id: ID!): Neighborhood
+  school(id: ID!): School
+  searchNeighborhoods(city: String!, state: String!): [Neighborhood!]!
+  searchSchools(city: String, state: String, schoolType: SchoolType, minRating: Int): [School!]!
+}

@@ -1,0 +1,76 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires"])
+
+type Query {
+  userDailyListeningStats(userId: ID!, date: String): [UserDailyListeningStat!]!
+  userYearlySummary(userId: ID!, year: Int!): UserYearlySummary
+  searchHistory(userId: ID!, limit: Int = 20): [SearchHistory!]!
+  searchClicks(searchId: ID!): [SearchClick!]!
+  topListeners(date: String!, limit: Int = 10): [UserDailyListeningStat!]!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  dailyListeningStats: [UserDailyListeningStat!]!
+  yearlySummaries: [UserYearlySummary!]!
+  searchHistory: [SearchHistory!]!
+}
+
+type Genre @key(fields: "id") {
+  id: ID!
+}
+
+type Track @key(fields: "id") {
+  id: ID!
+}
+
+type UserDailyListeningStat {
+  userId: ID!
+  user: User!
+  date: String!
+  totalPlays: Int!
+  totalDurationMs: Int!
+  uniqueTracks: Int!
+  uniqueArtists: Int!
+  topGenreId: Int
+  topGenre: Genre
+}
+
+type UserYearlySummary {
+  id: ID!
+  userId: ID!
+  user: User!
+  year: Int!
+  totalMinutes: Int!
+  topArtistIds: [ID!]
+  topTrackIds: [ID!]
+  topGenreId: Int
+  topGenre: Genre
+  uniqueArtists: Int!
+  uniqueTracks: Int!
+  generatedAt: String!
+}
+
+type SearchHistory @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  user: User!
+  query: String!
+  resultType: String
+  resultCount: Int
+  searchedAt: String!
+
+  clicks: [SearchClick!]!
+}
+
+type SearchClick {
+  id: ID!
+  searchId: ID!
+  search: SearchHistory!
+  userId: ID!
+  user: User!
+  clickedType: String!
+  clickedId: ID!
+  clickedTrack: Track
+  clickedAt: String!
+}

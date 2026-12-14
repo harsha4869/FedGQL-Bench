@@ -1,0 +1,61 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+
+type Query {
+  paywallRule(ruleId: ID!): PaywallRule
+  paywallRules: [PaywallRule!]!
+  referrerExemption(exemptionId: ID!): ReferrerExemption
+  userMeterCount(userId: ID, sessionId: String, ruleId: ID!, periodKey: String!): UserMeterCount
+}
+
+type PaywallRule @key(fields: "ruleId") {
+  ruleId: ID!
+  name: String!
+  freeArticleLimit: Int!
+  meterPeriod: MeterPeriod!
+  appliesTo: AppliesTo!
+  isActive: Boolean!
+  createdAt: DateTime!
+  exemptions: [ReferrerExemption!]!
+  meterCounts: [UserMeterCount!]!
+}
+
+enum MeterPeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum AppliesTo {
+  ANONYMOUS
+  REGISTERED
+  LAPSED
+}
+
+type ReferrerExemption @key(fields: "exemptionId") {
+  exemptionId: ID!
+  rule: PaywallRule!
+  ruleId: ID!
+  referrerDomain: String!
+  bonusArticles: Int!
+  isUnlimited: Boolean!
+}
+
+type UserMeterCount @key(fields: "userId sessionId ruleId periodKey") {
+  user: User
+  userId: ID
+  sessionId: String
+  rule: PaywallRule!
+  ruleId: ID!
+  periodKey: String!
+  articlesConsumed: Int!
+  lastArticleAt: DateTime
+  createdAt: DateTime!
+}
+
+# Entity stub
+type User @key(fields: "userId") {
+  userId: ID!
+}

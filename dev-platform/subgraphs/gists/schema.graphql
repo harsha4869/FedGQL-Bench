@@ -1,0 +1,39 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Gist @key(fields: "id") {
+  id: ID!
+  owner: User
+  gistId: String!
+  description: String
+  isPublic: Boolean
+  filesCount: Int
+  commentsCount: Int
+  forksCount: Int
+  starsCount: Int
+  createdAt: String!
+  updatedAt: String!
+
+  files: [GistFile!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type GistFile {
+  id: ID!
+  filename: String!
+  content: String
+  sizeBytes: Int
+  language: String
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  gist(id: ID!): Gist
+  gistByGistId(gistId: String!): Gist
+  userGists(userId: ID!, limit: Int = 20): [Gist!]!
+}

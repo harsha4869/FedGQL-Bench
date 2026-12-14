@@ -1,0 +1,25 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+type Product @key(fields: "id") {
+  id: ID!
+  name: String!
+  productCode: String
+  description: String
+  isActive: Boolean!
+  family: String
+  stockQuantity: Int
+  unitCost: Float
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+}
+
+type ProductConnection { edges: [ProductEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type ProductEdge { node: Product! cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  product(id: ID!): Product
+  products(first: Int, after: String): ProductConnection!
+}

@@ -1,0 +1,94 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+# ══════════════════════════════════════════════════════
+#  BILLING SUBGRAPH — Owns SubscriptionPlan,
+#  UserSubscription, Payment
+#
+#  Extends: User (user-subgraph)
+#
+#  DB Tables: subscription_plans, user_subscriptions,
+#             payments
+# ══════════════════════════════════════════════════════
+
+# ── Extend User entity from user-subgraph ──
+
+type User @key(fields: "id") {
+  id: ID!
+
+  """Current active subscription"""
+  currentSubscription: UserSubscription
+
+  """Full subscription history"""
+  subscriptionHistory: [UserSubscription!]!
+
+  """Payment transaction history"""
+  paymentHistory(limit: Int = 20): [Payment!]!
+}
+
+# ── Queries ──
+
+type Query {
+  """Get all available subscription plans"""
+  subscriptionPlans: [SubscriptionPlan!]!
+
+  """Get a specific plan by ID"""
+  subscriptionPlan(id: ID!): SubscriptionPlan
+
+  """Get a payment by ID"""
+  payment(id: ID!): Payment
+}
+
+# ── Owned Types ──
+
+type SubscriptionPlan @key(fields: "id") {
+  id: ID!
+  planName: String!
+  price: Float!
+  maxStreams: Int!
+  maxResolution: String!
+  downloadLimit: Int!
+
+  """Number of active subscribers on this plan"""
+  subscriberCount: Int!
+}
+
+type UserSubscription {
+  id: ID!
+  user: User!
+  plan: SubscriptionPlan!
+  startDate: DateTime!
+  endDate: DateTime
+  status: SubscriptionStatus!
+  autoRenew: Boolean!
+  isActive: Boolean!           # computed: status == ACTIVE
+  daysRemaining: Int           # computed: endDate - now()
+}
+
+type Payment {
+  id: ID!
+  user: User!
+  amount: Float!
+  currency: String!
+  paymentMethod: String
+  status: PaymentStatus!
+  paidAt: DateTime!
+}
+
+# ── Enums ──
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+# ── Scalars ──
+
+scalar DateTime

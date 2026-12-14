@@ -1,0 +1,58 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") {
+  id: ID!
+  searchHistory(limit: Int, offset: Int): [SearchHistoryEntry!]!
+  wishlists: [WishlistItem!]!
+  notifications(unreadOnly: Boolean, limit: Int, offset: Int): [Notification!]!
+  unreadNotificationCount: Int!
+}
+
+enum SearchType { FLIGHT  HOTEL  CAR  ACTIVITY  PACKAGE }
+enum WishlistItemType { HOTEL  FLIGHT  CAR  ACTIVITY }
+enum NotificationType { BOOKING_CONFIRMED  BOOKING_CANCELLED  PAYMENT_RECEIVED  PRICE_ALERT  FLIGHT_STATUS  PROMOTION  REVIEW_REQUEST }
+enum NotificationChannel { IN_APP  EMAIL  SMS  PUSH }
+
+type SearchHistoryEntry {
+  id: ID!
+  user: User
+  searchType: SearchType!
+  origin: String
+  destination: String!
+  checkIn: String
+  checkOut: String
+  numGuests: Int
+  filtersApplied: String
+  searchedAt: String!
+}
+
+type WishlistItem @key(fields: "id") {
+  id: ID!
+  user: User!
+  itemType: WishlistItemType!
+  itemId: ID!
+  notes: String
+  createdAt: String!
+}
+
+type Notification @key(fields: "id") {
+  id: ID!
+  user: User!
+  notificationType: NotificationType!
+  title: String!
+  message: String!
+  referenceType: String
+  referenceId: ID
+  isRead: Boolean!
+  channel: NotificationChannel!
+  sentAt: String!
+}
+
+type Query {
+  searchHistory(userId: ID!, searchType: SearchType, limit: Int, offset: Int): [SearchHistoryEntry!]!
+  wishlist(userId: ID!, itemType: WishlistItemType): [WishlistItem!]!
+  notification(id: ID!): Notification
+  notifications(userId: ID!, unreadOnly: Boolean, limit: Int, offset: Int): [Notification!]!
+}

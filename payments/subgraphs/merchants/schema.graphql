@@ -1,0 +1,64 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+scalar DateTime
+
+enum MerchantStatus {
+  ACTIVE
+  SUSPENDED
+  UNDER_REVIEW
+}
+
+enum WebhookStatus {
+  ACTIVE
+  PAUSED
+  FAILED
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  merchantProfile: MerchantProfile
+}
+
+type MerchantProfile @key(fields: "id") {
+  id: ID!
+  user: User!
+  businessName: String!
+  categoryCode: String!
+  websiteUrl: String
+  status: MerchantStatus!
+  monthlyVolumeLimit: Float!
+  onboardedAt: DateTime!
+  checkoutConfig: CheckoutConfig
+  webhooks: [Webhook!]!
+}
+
+type CheckoutConfig {
+  id: ID!
+  merchant: MerchantProfile!
+  displayName: String!
+  logoUrl: String
+  returnUrl: String!
+  cancelUrl: String!
+  acceptedCurrencies: [String!]!
+  requireShipping: Boolean!
+}
+
+type Webhook {
+  id: ID!
+  merchant: MerchantProfile!
+  url: String!
+  subscribedEvents: [String!]!
+  secretHash: String!
+  status: WebhookStatus!
+  failureCount: Int!
+  lastTriggeredAt: DateTime
+}
+
+type Query {
+  merchantProfile(id: ID!): MerchantProfile
+  merchantByUser(userId: ID!): MerchantProfile
+  merchants(status: MerchantStatus, categoryCode: String, limit: Int = 20, offset: Int = 0): [MerchantProfile!]!
+  webhook(id: ID!): Webhook
+  webhooksByMerchant(merchantId: ID!, status: WebhookStatus): [Webhook!]!
+}

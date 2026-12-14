@@ -1,0 +1,103 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  game(gameId: ID!): Game
+  games: [Game!]!
+  gamePuzzle(puzzleId: ID!): GamePuzzle
+  crosswordClue(clueId: ID!): CrosswordClue
+  gameLeaderboard(leaderboardId: ID!): GameLeaderboard
+}
+
+type Game @key(fields: "gameId") {
+  gameId: ID!
+  name: String!
+  slug: String!
+  description: String
+  isDaily: Boolean!
+  isSubscriberOnly: Boolean!
+  launchDate: Date
+  isActive: Boolean!
+  puzzles: [GamePuzzle!]!
+  playerStats: [GamePlayerStat!]!
+  leaderboards: [GameLeaderboard!]!
+}
+
+type GamePuzzle @key(fields: "puzzleId") {
+  puzzleId: ID!
+  game: Game!
+  gameId: ID!
+  puzzleDate: Date!
+  difficulty: String
+  puzzleData: String
+  editor: Staff
+  editorStaffId: ID
+  constructorName: String
+  publishedAt: DateTime
+  clues: [CrosswordClue!]!
+  playerStats: [GamePlayerStat!]!
+}
+
+type CrosswordClue @key(fields: "clueId") {
+  clueId: ID!
+  puzzle: GamePuzzle!
+  puzzleId: ID!
+  direction: ClueDirection!
+  clueNumber: Int!
+  clueText: String!
+  answer: String!
+  gridRow: Int!
+  gridCol: Int!
+}
+
+enum ClueDirection {
+  ACROSS
+  DOWN
+}
+
+type GamePlayerStat @key(fields: "statId") {
+  statId: ID!
+  user: User!
+  userId: ID!
+  game: Game!
+  gameId: ID!
+  puzzle: GamePuzzle!
+  puzzleId: ID!
+  completed: Boolean!
+  score: Int
+  timeSeconds: Int
+  streakCount: Int!
+  playedAt: DateTime!
+}
+
+type GameLeaderboard @key(fields: "leaderboardId") {
+  leaderboardId: ID!
+  game: Game!
+  gameId: ID!
+  user: User!
+  userId: ID!
+  period: GamePeriod!
+  periodKey: String!
+  rank: Int!
+  score: Int!
+  computedAt: DateTime!
+}
+
+enum GamePeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ALL_TIME
+}
+
+# Entity stubs
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}

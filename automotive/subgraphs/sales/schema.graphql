@@ -1,0 +1,91 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Stubs ──────────────────────────────────────────────────
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type Vehicle @key(fields: "vehicleId", resolvable: false) {
+  vehicleId: ID!
+}
+
+type Dealer @key(fields: "dealerId", resolvable: false) {
+  dealerId: ID!
+}
+
+type Staff @key(fields: "staffId", resolvable: false) {
+  staffId: ID!
+}
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum PaymentMethod {
+  CASH
+  FINANCE
+  LEASE
+  SUBSCRIPTION
+  FLEET
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  IN_PRODUCTION
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum OwnershipType {
+  PURCHASE
+  LEASE
+  SUBSCRIPTION
+  FLEET_ASSIGNMENT
+  PRE_OWNED_PURCHASE
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type SaleOrder @key(fields: "orderId") {
+  orderId: ID!
+  customer: Customer!
+  vehicle: Vehicle!
+  dealer: Dealer!
+  salesperson: Staff
+  financeManager: Staff
+  orderDate: String!
+  deliveryDate: String
+  salePrice: Float!
+  discount: Float!
+  tradeInValue: Float
+  paymentMethod: PaymentMethod!
+  orderStatus: OrderStatus!
+  notes: String
+  createdAt: String!
+  updatedAt: String!
+}
+
+type VehicleOwnership @key(fields: "ownershipId") {
+  ownershipId: ID!
+  vehicle: Vehicle!
+  customer: Customer!
+  ownershipType: OwnershipType!
+  startDate: String!
+  endDate: String
+  isCurrent: Boolean!
+  createdAt: String!
+  updatedAt: String!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  saleOrder(orderId: ID!): SaleOrder
+  saleOrders(dealerId: ID, customerId: ID, orderStatus: OrderStatus, limit: Int = 20): [SaleOrder!]!
+  vehicleOwnership(ownershipId: ID!): VehicleOwnership
+  ownershipHistory(vehicleId: ID!): [VehicleOwnership!]!
+  currentOwner(vehicleId: ID!): VehicleOwnership
+  vehiclesOwnedBy(customerId: ID!, currentOnly: Boolean = true): [VehicleOwnership!]!
+}

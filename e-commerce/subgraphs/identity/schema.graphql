@@ -1,0 +1,38 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Customer @key(fields: "customerId") {
+  customerId: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  phone: String
+  dateOfBirth: String
+  gender: String
+  profileImageUrl: String
+  isActive: Boolean!
+  emailVerified: Boolean!
+  loyaltyPoints: Int!
+  createdAt: String!
+  updatedAt: String!
+  addresses: [CustomerAddress!]!
+}
+
+type CustomerAddress @key(fields: "addressId") {
+  addressId: ID!
+  customerId: ID!
+  label: String!
+  addressLine1: String!
+  addressLine2: String
+  city: String!
+  state: String!
+  zipCode: String!
+  country: String!
+  isDefault: Boolean!
+  createdAt: String!
+}
+
+type Query {
+  customer(customerId: ID!): Customer
+  customers(isActive: Boolean): [Customer!]!
+  customerAddress(addressId: ID!): CustomerAddress
+}

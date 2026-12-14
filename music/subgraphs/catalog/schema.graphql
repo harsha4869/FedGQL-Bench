@@ -1,0 +1,198 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires", "@provides"])
+
+type Query {
+  track(id: ID!): Track
+  tracks(limit: Int = 20, offset: Int = 0): [Track!]!
+  artist(id: ID!): Artist
+  artists(limit: Int = 20, offset: Int = 0): [Artist!]!
+  release(id: ID!): Release
+  releases(limit: Int = 20, offset: Int = 0): [Release!]!
+  genre(id: ID!): Genre
+  genres: [Genre!]!
+  label(id: ID!): Label
+  labels: [Label!]!
+  searchTracks(query: String!): [Track!]!
+}
+
+type Artist @key(fields: "id") {
+  id: ID!
+  name: String!
+  bio: String
+  profileImage: String
+  monthlyListeners: Int
+  verified: Boolean!
+  country: String
+  createdAt: String!
+
+  genres: [ArtistGenre!]!
+  releases: [ReleaseArtist!]!
+  tracks: [TrackArtist!]!
+  credits: [TrackCredit!]!
+}
+
+type Label @key(fields: "id") {
+  id: ID!
+  name: String!
+  parentLabelId: ID
+  parentLabel: Label
+  country: String
+  website: String
+  releases: [Release!]!
+}
+
+type Genre @key(fields: "id") {
+  id: ID!
+  name: String!
+  parentGenreId: Int
+  parentGenre: Genre
+  artists: [ArtistGenre!]!
+  tracks: [TrackGenre!]!
+}
+
+type Release @key(fields: "id") {
+  id: ID!
+  title: String!
+  releaseType: String!
+  releaseDate: String!
+  coverImage: String
+  labelId: ID
+  label: Label
+  totalTracks: Int
+  durationMs: Int
+  copyright: String
+  upc: String
+  createdAt: String!
+
+  artists: [ReleaseArtist!]!
+  tracks: [ReleaseTrack!]!
+}
+
+type ReleaseArtist {
+  releaseId: ID!
+  release: Release!
+  artistId: ID!
+  artist: Artist!
+  isPrimary: Boolean!
+}
+
+type ReleaseTrack {
+  releaseId: ID!
+  release: Release!
+  trackId: ID!
+  track: Track!
+  trackNumber: Int!
+  discNumber: Int!
+}
+
+type Track @key(fields: "id") {
+  id: ID!
+  title: String!
+  isrc: String
+  explicit: Boolean!
+  durationMs: Int!
+  popularity: Int!
+  playbackCount: Int!
+  createdAt: String!
+
+  artists: [TrackArtist!]!
+  genres: [TrackGenre!]!
+  releases: [ReleaseTrack!]!
+  audioFiles: [TrackAudioFile!]!
+  credits: [TrackCredit!]!
+  lyrics: [Lyric!]!
+  audioFeatures: AudioFeature
+  territoryAvailability: [TrackTerritoryAvailability!]!
+
+}
+
+type TrackArtist {
+  trackId: ID!
+  track: Track!
+  artistId: ID!
+  artist: Artist!
+  role: String!
+}
+
+type ArtistGenre {
+  artistId: ID!
+  artist: Artist!
+  genreId: Int!
+  genre: Genre!
+}
+
+type TrackGenre {
+  trackId: ID!
+  track: Track!
+  genreId: Int!
+  genre: Genre!
+}
+
+type TrackCredit {
+  id: ID!
+  trackId: ID!
+  track: Track!
+  name: String!
+  role: String!
+}
+
+type TrackAudioFile @key(fields: "id") {
+  id: ID!
+  trackId: ID!
+  track: Track!
+  bitrateKbps: Int!
+  codec: String!
+  territory: String
+  cdnUrl: String!
+  fileSizeBytes: Int
+  createdAt: String!
+
+}
+
+type TrackTerritoryAvailability {
+  trackId: ID!
+  track: Track!
+  territory: String!
+  effectiveFrom: String!
+  isAvailable: Boolean!
+  restrictionReason: String
+  effectiveTo: String
+}
+
+type Lyric {
+  id: ID!
+  trackId: ID!
+  track: Track!
+  language: String!
+  isSynced: Boolean!
+  content: String!
+  provider: String
+  createdAt: String!
+  lines: [LyricLine!]!
+}
+
+type LyricLine {
+  id: ID!
+  lyricId: ID!
+  lyric: Lyric!
+  startTimeMs: Int!
+  endTimeMs: Int
+  text: String!
+}
+
+type AudioFeature {
+  trackId: ID!
+  track: Track!
+  danceability: Float
+  energy: Float
+  key: Int
+  loudness: Float
+  mode: Int
+  speechiness: Float
+  acousticness: Float
+  instrumentalness: Float
+  liveness: Float
+  valence: Float
+  tempo: Float
+  timeSignature: Int
+}

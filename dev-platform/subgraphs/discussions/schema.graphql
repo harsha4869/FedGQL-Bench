@@ -1,0 +1,70 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum DiscussionState { OPEN CLOSED LOCKED }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Discussion @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  number: Int!
+  category: DiscussionCategory!
+  title: String!
+  body: String
+  author: User
+  state: DiscussionState!
+  isAnswered: Boolean
+  answerComment: DiscussionComment
+  commentsCount: Int
+  reactionsCount: Int
+  upvotesCount: Int
+  isLocked: Boolean
+  lockReason: String
+  createdAt: String!
+  updatedAt: String!
+
+  comments: [DiscussionComment!]!
+}
+
+type DiscussionCategory @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  name: String!
+  slug: String!
+  description: String
+  emoji: String
+  isAnswerable: Boolean
+  createdAt: String!
+}
+
+type DiscussionComment @key(fields: "id") {
+  id: ID!
+  discussion: Discussion!
+  author: User
+  body: String!
+  replyTo: DiscussionComment
+  isAnswer: Boolean
+  reactionsCount: Int
+  upvotesCount: Int
+  isMinimized: Boolean
+  minimizedReason: String
+  createdAt: String!
+  updatedAt: String!
+  deletedAt: String
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  discussion(id: ID!): Discussion
+  discussions(repoId: ID!, state: DiscussionState, limit: Int = 20): [Discussion!]!
+  discussionCategories(repoId: ID!): [DiscussionCategory!]!
+}

@@ -1,0 +1,110 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar Date
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum AccountType   { ASSET LIABILITY EQUITY REVENUE EXPENSE COGS }
+enum JournalSource { MANUAL INVOICE BILL PAYMENT PAYROLL BANK_FEED ADJUSTMENT }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company    @key(fields: "id", resolvable: false) { id: ID! }
+type User       @key(fields: "id", resolvable: false) { id: ID! }
+type Department @key(fields: "id", resolvable: false) { id: ID! }
+type Class      @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Entities ────────────────────────────────────────────────
+
+type Account @key(fields: "id") {
+  id: ID!
+  company: Company!
+  accountNumber: String!
+  name: String!
+  accountType: AccountType!
+  subType: String
+  parent: Account
+  children: [Account!]!
+  isActive: Boolean!
+  description: String
+  taxCode: String
+  isBankAccount: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type JournalEntry @key(fields: "id") {
+  id: ID!
+  company: Company!
+  entryDate: Date!
+  entryNumber: String!
+  memo: String
+  source: JournalSource!
+  sourceId: ID
+  sourceType: String
+  isAdjusting: Boolean!
+  isPosted: Boolean!
+  postedAt: DateTime
+  postedBy: User
+  totalDebit: Decimal!
+  totalCredit: Decimal!
+  isBalanced: Boolean!
+  lines: [JournalLine!]!
+  createdBy: User!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type JournalLine {
+  id: ID!
+  entry: JournalEntry!
+  account: Account!
+  debit: Decimal!
+  credit: Decimal!
+  description: String
+  department: Department
+  class: Class
+  lineNumber: Int!
+}
+
+# ── Reporting types ─────────────────────────────────────────
+
+type TrialBalanceRow {
+  account: Account!
+  totalDebits: Decimal!
+  totalCredits: Decimal!
+  netBalance: Decimal!
+  lineCount: Int!
+}
+
+type ProfitLossRow {
+  accountType: AccountType!
+  accountName: String!
+  amount: Decimal!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  account(id: ID!): Account
+  chartOfAccounts(companyId: ID!, activeOnly: Boolean = true): [Account!]!
+  journalEntry(id: ID!): JournalEntry
+  journalEntries(
+    companyId: ID!
+    startDate: Date
+    endDate: Date
+    source: JournalSource
+    postedOnly: Boolean = false
+    limit: Int = 50
+    offset: Int = 0
+  ): [JournalEntry!]!
+
+  """Trial balance — all account debit/credit totals for posted entries"""
+  trialBalance(companyId: ID!): [TrialBalanceRow!]!
+
+  """Profit & loss summary for a date range"""
+  profitAndLoss(companyId: ID!, startDate: Date!, endDate: Date!): [ProfitLossRow!]!
+}

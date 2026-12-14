@@ -1,0 +1,66 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type City @key(fields: "id", resolvable: false) { id: ID! }
+type Airport @key(fields: "id", resolvable: false) { id: ID! }
+
+enum CarCategory { ECONOMY  COMPACT  MIDSIZE  FULLSIZE  SUV  LUXURY  MINIVAN }
+enum Transmission { AUTOMATIC  MANUAL }
+
+type CarRentalCompany @key(fields: "id") {
+  id: ID!
+  companyName: String!
+  logoUrl: String
+  website: String
+  isActive: Boolean!
+  locations: [RentalLocation!]!
+}
+
+type RentalLocation @key(fields: "id") {
+  id: ID!
+  company: CarRentalCompany!
+  city: City!
+  locationName: String!
+  streetAddress: String
+  airport: Airport
+  phone: String
+  operatingHours: String
+  cars: [RentalCar!]!
+}
+
+type RentalCar @key(fields: "id") {
+  id: ID!
+  location: RentalLocation!
+  carCategory: CarCategory!
+  carModel: String
+  seats: Int!
+  transmission: Transmission!
+  hasAc: Boolean!
+  pricePerDay: Float!
+  totalUnits: Int!
+  availableUnits: Int!
+  imageUrl: String
+  isActive: Boolean!
+}
+
+input SearchCarsInput {
+  cityId: ID
+  airportId: ID
+  pickupDate: String!
+  dropoffDate: String!
+  category: CarCategory
+  maxPricePerDay: Float
+  transmission: Transmission
+  limit: Int
+  offset: Int
+}
+
+type Query {
+  carRentalCompany(id: ID!): CarRentalCompany
+  carRentalCompanies(activeOnly: Boolean): [CarRentalCompany!]!
+  rentalLocation(id: ID!): RentalLocation
+  rentalLocationsByCity(cityId: ID!): [RentalLocation!]!
+  rentalCar(id: ID!): RentalCar
+  searchCars(input: SearchCarsInput!): [RentalCar!]!
+}

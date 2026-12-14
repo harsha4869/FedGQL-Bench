@@ -1,0 +1,87 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Stubs ──────────────────────────────────────────────────
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type Vehicle @key(fields: "vehicleId", resolvable: false) {
+  vehicleId: ID!
+}
+
+type Dealer @key(fields: "dealerId", resolvable: false) {
+  dealerId: ID!
+}
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  EXPIRED
+  PENDING
+}
+
+enum BillingStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  WAIVED
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type SubscriptionPlan @key(fields: "planId") {
+  planId: ID!
+  name: String!
+  description: String
+  billingCycle: BillingCycle!
+  basePrice: Float!
+  mileageCapKm: Int
+  includesInsurance: Boolean!
+  includesMaintenance: Boolean!
+  minTermMonths: Int!
+  isActive: Boolean!
+}
+
+type Subscription @key(fields: "subscriptionId") {
+  subscriptionId: ID!
+  customer: Customer!
+  vehicle: Vehicle!
+  plan: SubscriptionPlan!
+  dealer: Dealer
+  startDate: String!
+  endDate: String
+  status: SubscriptionStatus!
+  monthlyAmount: Float!
+  billingEvents: [BillingEvent!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type BillingEvent {
+  billingId: ID!
+  subscription: Subscription!
+  billingDate: String!
+  amount: Float!
+  status: BillingStatus!
+  paymentRef: String
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  subscriptionPlan(planId: ID!): SubscriptionPlan
+  subscriptionPlans(isActive: Boolean): [SubscriptionPlan!]!
+  subscription(subscriptionId: ID!): Subscription
+  subscriptions(customerId: ID, status: SubscriptionStatus): [Subscription!]!
+}

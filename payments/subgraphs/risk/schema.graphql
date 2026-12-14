@@ -1,0 +1,90 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+scalar DateTime
+scalar JSON
+
+enum RiskTier {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum SignalType {
+  VELOCITY
+  GEO_MISMATCH
+  DEVICE_CHANGE
+  AMOUNT_ANOMALY
+}
+
+enum SignalSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum FlagType {
+  SANCTIONS_MATCH
+  AML_ALERT
+  PEP_MATCH
+  OFAC_HIT
+}
+
+enum FlagStatus {
+  OPEN
+  CLEARED
+  ESCALATED
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  riskScores: [RiskScore!]!
+  complianceFlags: [ComplianceFlag!]!
+}
+
+type Transaction @key(fields: "id") {
+  id: ID!
+  fraudSignals: [FraudSignal!]!
+}
+
+type RiskScore @key(fields: "id") {
+  id: ID!
+  user: User!
+  score: Float!
+  factors: JSON!
+  tier: RiskTier!
+  computedAt: DateTime!
+}
+
+type FraudSignal @key(fields: "id") {
+  id: ID!
+  transaction: Transaction!
+  signalType: SignalType!
+  severity: SignalSeverity!
+  details: JSON!
+  wasBlocked: Boolean!
+  detectedAt: DateTime!
+}
+
+type ComplianceFlag @key(fields: "id") {
+  id: ID!
+  user: User!
+  flagType: FlagType!
+  status: FlagStatus!
+  notes: String
+  flaggedAt: DateTime!
+  reviewedAt: DateTime
+}
+
+type Query {
+  riskScore(id: ID!): RiskScore
+  riskScoresByUser(userId: ID!, tier: RiskTier): [RiskScore!]!
+  latestRiskScore(userId: ID!): RiskScore
+  fraudSignal(id: ID!): FraudSignal
+  fraudSignalsByTransaction(transactionId: ID!): [FraudSignal!]!
+  fraudSignals(signalType: SignalType, severity: SignalSeverity, wasBlocked: Boolean, limit: Int = 20, offset: Int = 0): [FraudSignal!]!
+  complianceFlag(id: ID!): ComplianceFlag
+  complianceFlagsByUser(userId: ID!, status: FlagStatus): [ComplianceFlag!]!
+  complianceFlags(flagType: FlagType, status: FlagStatus, limit: Int = 20, offset: Int = 0): [ComplianceFlag!]!
+}

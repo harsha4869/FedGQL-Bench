@@ -1,0 +1,62 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type Product @key(fields: "productId", resolvable: false) {
+  productId: ID!
+}
+
+type SearchEntry @key(fields: "searchId") {
+  searchId: ID!
+  customer: Customer
+  query: String!
+  resultsCount: Int
+  searchedAt: String!
+}
+
+type RecentlyViewed @key(fields: "viewId") {
+  viewId: ID!
+  customer: Customer!
+  product: Product!
+  viewedAt: String!
+}
+
+type ProductRecommendation @key(fields: "recommendationId") {
+  recommendationId: ID!
+  sourceProduct: Product!
+  recommendedProduct: Product!
+  recType: String!
+  score: Float!
+}
+
+type Notification @key(fields: "notificationId") {
+  notificationId: ID!
+  customer: Customer!
+  type: String!
+  title: String
+  message: String
+  isRead: Boolean!
+  createdAt: String!
+}
+
+type RoomStyle @key(fields: "styleId") {
+  styleId: ID!
+  name: String!
+  slug: String!
+  description: String
+  bannerUrl: String
+  isActive: Boolean!
+  createdAt: String!
+  products: [Product!]!
+}
+
+type Query {
+  searchHistory(customerId: ID!, limit: Int): [SearchEntry!]!
+  recentlyViewed(customerId: ID!, limit: Int): [RecentlyViewed!]!
+  recommendations(productId: ID!, recType: String): [ProductRecommendation!]!
+  notifications(customerId: ID!, isRead: Boolean): [Notification!]!
+  roomStyle(styleId: ID!): RoomStyle
+  roomStyles(isActive: Boolean): [RoomStyle!]!
+}

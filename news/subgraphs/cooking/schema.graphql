@@ -1,0 +1,161 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+
+type Query {
+  recipe(recipeId: ID!): Recipe
+  recipes(filter: RecipeFilter, limit: Int = 20, offset: Int = 0): [Recipe!]!
+  recipeAuthor(authorId: ID!): RecipeAuthor
+  recipeCollection(collectionId: ID!): RecipeCollection
+}
+
+type Recipe @key(fields: "recipeId") {
+  recipeId: ID!
+  title: String!
+  slug: String!
+  description: String
+  yieldText: String
+  timeMinutes: Int
+  difficulty: Difficulty
+  author: RecipeAuthor
+  recipeAuthorId: ID
+  cuisine: String
+  mealType: MealType
+  dietTags: [String!]
+  heroImageUrl: String
+  videoUrl: String
+  isSubscriberOnly: Boolean!
+  avgRating: Float
+  ratingCount: Int!
+  noteCount: Int!
+  publishedAt: DateTime
+  updatedAt: DateTime
+  deletedAt: DateTime
+  createdAt: DateTime!
+  ingredients: [RecipeIngredient!]!
+  steps: [RecipeStep!]!
+  collections: [RecipeCollectionItem!]!
+  ratings: [RecipeRating!]!
+  notes: [RecipeNote!]!
+  recipeBoxes: [UserRecipeBox!]!
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  DESSERT
+  SNACK
+  DRINK
+  SIDE
+}
+
+input RecipeFilter {
+  cuisine: String
+  mealType: MealType
+  difficulty: Difficulty
+  isSubscriberOnly: Boolean
+  minRating: Float
+}
+
+type RecipeAuthor @key(fields: "recipeAuthorId") {
+  recipeAuthorId: ID!
+  name: String!
+  bio: String
+  headshotUrl: String
+  staff: Staff
+  staffId: ID
+  createdAt: DateTime!
+  recipes: [Recipe!]!
+}
+
+type RecipeIngredient {
+  ingredientId: ID!
+  recipe: Recipe!
+  recipeId: ID!
+  groupLabel: String
+  ingredientText: String!
+  ingredientName: String
+  quantity: Float
+  unit: String
+  displayOrder: Int!
+}
+
+type RecipeStep {
+  stepId: ID!
+  recipe: Recipe!
+  recipeId: ID!
+  stepNumber: Int!
+  instruction: String!
+  imageUrl: String
+  tip: String
+}
+
+type RecipeCollection @key(fields: "collectionId") {
+  collectionId: ID!
+  title: String!
+  slug: String!
+  description: String
+  coverImageUrl: String
+  curatedBy: Staff
+  curatedByStaffId: ID
+  isFeatured: Boolean!
+  publishedAt: DateTime
+  deletedAt: DateTime
+  createdAt: DateTime!
+  items: [RecipeCollectionItem!]!
+}
+
+type RecipeCollectionItem @key(fields: "collectionId recipeId") {
+  collection: RecipeCollection!
+  collectionId: ID!
+  recipe: Recipe!
+  recipeId: ID!
+  displayOrder: Int!
+}
+
+type RecipeRating @key(fields: "userId recipeId") {
+  user: User!
+  userId: ID!
+  recipe: Recipe!
+  recipeId: ID!
+  rating: Int!
+  createdAt: DateTime!
+}
+
+type RecipeNote @key(fields: "noteId") {
+  noteId: ID!
+  recipe: Recipe!
+  recipeId: ID!
+  user: User!
+  userId: ID!
+  body: String!
+  isPrivate: Boolean!
+  deletedAt: DateTime
+  createdAt: DateTime!
+}
+
+type UserRecipeBox @key(fields: "userId recipeId") {
+  user: User!
+  userId: ID!
+  recipe: Recipe!
+  recipeId: ID!
+  folderName: String!
+  savedAt: DateTime!
+}
+
+# Entity stubs
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}

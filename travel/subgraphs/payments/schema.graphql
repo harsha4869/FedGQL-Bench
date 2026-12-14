@@ -1,0 +1,73 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") {
+  id: ID!
+  paymentMethods: [PaymentMethod!]!
+}
+
+type Booking @key(fields: "id") {
+  id: ID!
+  payments: [Payment!]!
+}
+
+type UserAddress @key(fields: "id", resolvable: false) { id: ID! }
+
+enum PaymentMethodType { CREDIT_CARD  DEBIT_CARD  PAYPAL  BANK_TRANSFER  WALLET }
+enum PaymentStatus { PENDING  COMPLETED  FAILED  REFUNDED }
+enum PaymentType { CHARGE  REFUND }
+enum DiscountType { PERCENTAGE  FIXED }
+enum CouponApplicableTo { ALL  FLIGHT  HOTEL  CAR  ACTIVITY }
+
+type PaymentMethod @key(fields: "id") {
+  id: ID!
+  user: User!
+  methodType: PaymentMethodType!
+  cardLastFour: String
+  cardBrand: String
+  expiryMonth: Int
+  expiryYear: Int
+  billingAddress: UserAddress
+  isDefault: Boolean!
+  createdAt: String!
+}
+
+type Payment @key(fields: "id") {
+  id: ID!
+  booking: Booking!
+  paymentMethod: PaymentMethod
+  amount: Float!
+  currency: String!
+  paymentStatus: PaymentStatus!
+  transactionRef: String
+  paymentType: PaymentType!
+  paidAt: String
+  createdAt: String!
+}
+
+type Coupon @key(fields: "id") @key(fields: "couponCode") {
+  id: ID!
+  couponCode: String!
+  discountType: DiscountType!
+  discountValue: Float!
+  minOrderValue: Float
+  maxDiscount: Float
+  applicableTo: CouponApplicableTo!
+  validFrom: String!
+  validTo: String!
+  usageLimit: Int
+  timesUsed: Int!
+  isActive: Boolean!
+  createdAt: String!
+}
+
+type Query {
+  paymentMethod(id: ID!): PaymentMethod
+  paymentMethodsByUser(userId: ID!): [PaymentMethod!]!
+  payment(id: ID!): Payment
+  paymentsByBooking(bookingId: ID!): [Payment!]!
+  coupon(id: ID!): Coupon
+  couponByCode(code: String!): Coupon
+  coupons(activeOnly: Boolean): [Coupon!]!
+}

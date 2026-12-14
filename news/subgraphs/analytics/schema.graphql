@@ -1,0 +1,120 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  articleAnalytics(analyticsId: ID!): ArticleAnalytics
+  articleDailyAnalytics(articleId: ID!, date: Date!): ArticleAnalytics
+  recommendationEvent(eventId: ID!): RecommendationEvent
+  experiment(experimentId: ID!): Experiment
+  userExperimentAssignment(userId: ID!, experimentId: ID!): UserExperimentAssignment
+}
+
+type ArticleAnalytics @key(fields: "analyticsId") {
+  analyticsId: ID!
+  article: Article!
+  articleId: ID!
+  date: Date!
+  pageViews: BigInt!
+  uniqueVisitors: BigInt!
+  avgTimeSeconds: Int
+  socialShares: Int!
+  searchReferrals: Int!
+  socialReferrals: Int!
+  subscriberViews: BigInt!
+  paywallHits: BigInt!
+  paywallConversions: Int!
+}
+
+type RecommendationEvent @key(fields: "eventId") {
+  eventId: ID!
+  user: User!
+  userId: ID!
+  article: Article!
+  articleId: ID!
+  algorithm: String!
+  surface: Surface!
+  position: Int!
+  wasClicked: Boolean!
+  dwellTimeSeconds: Int
+  createdAt: DateTime!
+}
+
+enum Surface {
+  HOMEPAGE
+  FOR_YOU
+  SIDEBAR
+  BOTTOM_OF_ARTICLE
+  NEWSLETTER
+  PUSH
+}
+
+type Experiment @key(fields: "experimentId") {
+  experimentId: ID!
+  name: String!
+  description: String
+  experimentType: ExperimentType!
+  surface: String!
+  status: ExperimentStatus!
+  trafficPercent: Float!
+  startedAt: DateTime
+  endedAt: DateTime
+  createdBy: Staff
+  createdByStaffId: ID
+  createdAt: DateTime!
+  variants: [ExperimentVariant!]!
+  assignments: [UserExperimentAssignment!]!
+}
+
+enum ExperimentType {
+  AB_TEST
+  MULTIVARIATE
+  HOLDOUT
+  FEATURE_FLAG
+}
+
+enum ExperimentStatus {
+  DRAFT
+  RUNNING
+  PAUSED
+  COMPLETED
+  ABANDONED
+}
+
+type ExperimentVariant @key(fields: "variantId") {
+  variantId: ID!
+  experiment: Experiment!
+  experimentId: ID!
+  name: String!
+  description: String
+  isControl: Boolean!
+  trafficWeight: Float!
+  config: String
+}
+
+type UserExperimentAssignment @key(fields: "userId experimentId") {
+  user: User!
+  userId: ID!
+  experiment: Experiment!
+  experimentId: ID!
+  variant: ExperimentVariant!
+  variantId: ID!
+  assignedAt: DateTime!
+}
+
+# Entity stubs
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}
+
+scalar BigInt

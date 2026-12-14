@@ -1,0 +1,68 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type CustomerAddress @key(fields: "addressId", resolvable: false) {
+  addressId: ID!
+}
+
+type Promotion @key(fields: "promotionId", resolvable: false) {
+  promotionId: ID!
+}
+
+type ProductVariant @key(fields: "variantId", resolvable: false) {
+  variantId: ID!
+}
+
+type Order @key(fields: "orderId") {
+  orderId: ID!
+  customer: Customer!
+  orderNumber: String!
+  status: String!
+  subtotal: Float!
+  discountAmount: Float!
+  shippingCost: Float!
+  taxAmount: Float!
+  totalAmount: Float!
+  promotion: Promotion
+  shippingAddress: CustomerAddress
+  billingAddress: CustomerAddress
+  notes: String
+  placedAt: String!
+  updatedAt: String!
+  items: [OrderItem!]!
+  payments: [Payment!]!
+}
+
+type OrderItem @key(fields: "orderItemId") {
+  orderItemId: ID!
+  orderId: ID!
+  variant: ProductVariant!
+  productName: String!
+  variantName: String
+  quantity: Int!
+  unitPrice: Float!
+  discount: Float!
+  totalPrice: Float!
+}
+
+type Payment @key(fields: "paymentId") {
+  paymentId: ID!
+  orderId: ID!
+  method: String!
+  status: String!
+  transactionRef: String
+  amount: Float!
+  currency: String!
+  paidAt: String
+  createdAt: String!
+}
+
+type Query {
+  order(orderId: ID!): Order
+  orderByNumber(orderNumber: String!): Order
+  ordersByCustomer(customerId: ID!, status: String): [Order!]!
+  orders(status: String): [Order!]!
+}

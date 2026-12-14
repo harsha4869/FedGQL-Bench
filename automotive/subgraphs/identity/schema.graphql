@@ -1,0 +1,65 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum CustomerType {
+  INDIVIDUAL
+  FLEET
+  CORPORATE
+  GOVERNMENT
+  RENTAL
+}
+
+enum LeadSource {
+  WALK_IN
+  WEBSITE
+  REFERRAL
+  EVENT
+  SOCIAL_MEDIA
+  ADVERTISING
+  FLEET_INQUIRY
+  VOLVO_APP
+  OTHER
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type Customer @key(fields: "customerId") {
+  customerId: ID!
+  customerType: CustomerType!
+  firstName: String!
+  lastName: String!
+  companyName: String
+  email: String
+  phone: String
+  address: String
+  city: String
+  state: String
+  postalCode: String
+  country: String
+  leadSource: LeadSource
+  marketingConsent: Boolean!
+  consentDate: String
+  preferences: [CustomerPreference!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type CustomerPreference {
+  preferenceId: ID!
+  customer: Customer!
+  bodyType: String
+  powertrain: String
+  budgetMin: Float
+  budgetMax: Float
+  notes: String
+  createdAt: String!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  customer(customerId: ID!): Customer
+  customers(customerType: CustomerType, limit: Int = 20): [Customer!]!
+  searchCustomers(email: String, lastName: String): [Customer!]!
+}

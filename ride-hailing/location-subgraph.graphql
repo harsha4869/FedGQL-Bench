@@ -1,0 +1,97 @@
+# ─────────────────────────────────────────────────
+# Location Subgraph
+# Owns: DriverLocationLog, SurgeZone
+# Team: Geo & Pricing
+# ─────────────────────────────────────────────────
+
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external", "@requires"])
+
+# ── Types ──
+
+type DriverLocationLog {
+  logId: ID!
+  driver: Driver!
+  latitude: Float!
+  longitude: Float!
+  heading: Float
+  speedKmh: Float
+  recordedAt: DateTime!
+}
+
+type SurgeZone {
+  zoneId: ID!
+  zoneName: String!
+  boundaryPolygon: JSON!
+  surgeMultiplier: Float!
+  activeDrivers: Int!
+  pendingRequests: Int!
+  updatedAt: DateTime!
+}
+
+type DriverLocation {
+  driver: Driver!
+  latitude: Float!
+  longitude: Float!
+  heading: Float
+  speedKmh: Float
+  lastUpdated: DateTime!
+}
+
+type EtaEstimate {
+  distanceKm: Float!
+  durationMinutes: Int!
+  surgeMultiplier: Float
+}
+
+# ── Stub types (owned by other subgraphs) ──
+
+type Driver @key(fields: "driverId") {
+  driverId: ID!
+}
+
+# ── Extend Driver with location data (contributed fields) ──
+
+extend type Driver {
+  """Current real-time location"""
+  currentLocation: DriverLocation
+
+  """Recent location history"""
+  locationHistory(limit: Int = 100, since: DateTime): [DriverLocationLog!]!
+}
+
+# ── Queries ──
+
+type Query {
+  """Get current surge multiplier at a given coordinate"""
+  surgeAtLocation(lat: Float!, lng: Float!): Float!
+
+  """Get all active surge zones"""
+  activeSurgeZones: [SurgeZone!]!
+
+  """Get a specific surge zone"""
+  surgeZone(zoneId: ID!): SurgeZone
+
+  """Get current location of a driver"""
+  driverLocation(driverId: ID!): DriverLocation
+
+  """Get all online drivers within a bounding box"""
+  driversInBounds(
+    minLat: Float!
+    minLng: Float!
+    maxLat: Float!
+    maxLng: Float!
+  ): [DriverLocation!]!
+
+  """Estimate time of arrival from driver to pickup point"""
+  estimateEta(
+    driverId: ID!
+    pickupLat: Float!
+    pickupLng: Float!
+  ): EtaEstimate!
+}
+
+# ── Inputs ──
+
+scalar DateTime
+scalar JSON

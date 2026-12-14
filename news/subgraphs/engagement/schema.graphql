@@ -1,0 +1,142 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+
+type Query {
+  comment(commentId: ID!): Comment
+  comments(articleId: ID!, limit: Int = 20, offset: Int = 0): [Comment!]!
+  commentReport(reportId: ID!): CommentReport
+  newsletter(newsletterId: ID!): Newsletter
+  newsletterEdition(editionId: ID!): NewsletterEdition
+}
+
+type Comment @key(fields: "commentId") {
+  commentId: ID!
+  article: Article!
+  articleId: ID!
+  user: User!
+  userId: ID!
+  parentComment: Comment
+  parentCommentId: ID
+  body: String!
+  status: CommentStatus!
+  isNytPick: Boolean!
+  isReaderPick: Boolean!
+  moderatedBy: Staff
+  moderatedByStaffId: ID
+  upvoteCount: Int!
+  flagCount: Int!
+  depth: Int!
+  deletedAt: DateTime
+  postedAt: DateTime!
+  replies: [Comment!]!
+  votes: [CommentVote!]!
+  edits: [CommentEdit!]!
+  reports: [CommentReport!]!
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+  AUTO_APPROVED
+}
+
+type CommentVote @key(fields: "userId commentId") {
+  user: User!
+  userId: ID!
+  comment: Comment!
+  commentId: ID!
+  voteType: VoteType!
+  createdAt: DateTime!
+}
+
+enum VoteType {
+  UPVOTE
+  FLAG
+}
+
+type CommentEdit {
+  editId: ID!
+  comment: Comment!
+  commentId: ID!
+  oldBody: String!
+  newBody: String!
+  editedAt: DateTime!
+}
+
+type CommentReport @key(fields: "reportId") {
+  reportId: ID!
+  comment: Comment!
+  commentId: ID!
+  reporter: User!
+  reporterUserId: ID!
+  reason: ReportReason!
+  details: String
+  status: ReportStatus!
+  reviewedBy: Staff
+  reviewedByStaffId: ID
+  createdAt: DateTime!
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  MISINFORMATION
+  OFF_TOPIC
+  HATE_SPEECH
+  PERSONAL_ATTACK
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  ACTIONED
+  DISMISSED
+}
+
+type Newsletter @key(fields: "newsletterId") {
+  newsletterId: ID!
+  editions: [NewsletterEdition!]!
+  subscribers: [NewsletterSubscription!]!
+}
+
+type NewsletterEdition @key(fields: "editionId") {
+  editionId: ID!
+  newsletter: Newsletter!
+  newsletterId: ID!
+  subjectLine: String!
+  previewText: String
+  bodyHtml: String!
+  sentAt: DateTime
+  openCount: Int!
+  clickCount: Int!
+  unsubscribeCount: Int!
+  bounceCount: Int!
+  createdAt: DateTime!
+}
+
+type NewsletterSubscription @key(fields: "userId newsletterId") {
+  user: User!
+  userId: ID!
+  newsletter: Newsletter!
+  newsletterId: ID!
+  subscribedAt: DateTime!
+  unsubscribedAt: DateTime
+}
+
+# Entity stubs
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}

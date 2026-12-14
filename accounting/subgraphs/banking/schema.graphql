@@ -1,0 +1,70 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar Date
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum BankAccountType       { CHECKING SAVINGS CREDIT_CARD LOAN LOC }
+enum TransactionDirection  { DEBIT CREDIT }
+enum MatchStatus           { UNMATCHED MATCHED EXCLUDED CONFIRMED }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company      @key(fields: "id", resolvable: false) { id: ID! }
+type Account      @key(fields: "id", resolvable: false) { id: ID! }
+type JournalEntry @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Entities ────────────────────────────────────────────────
+
+type BankAccount @key(fields: "id") {
+  id: ID!
+  company: Company!
+  ledgerAccount: Account!
+  nickname: String!
+  institutionName: String!
+  accountType: BankAccountType!
+  lastFour: String
+  currentBalance: Decimal!
+  lastSyncedAt: DateTime
+  isActive: Boolean!
+  transactions(
+    startDate: Date
+    endDate: Date
+    matchStatus: MatchStatus
+    limit: Int = 50
+    offset: Int = 0
+  ): [BankTransaction!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type BankTransaction {
+  id: ID!
+  bankAccount: BankAccount!
+  externalTxnId: String
+  txnDate: Date!
+  amount: Decimal!
+  direction: TransactionDirection!
+  payee: String
+  description: String
+  category: String
+  matchStatus: MatchStatus!
+  matchedEntry: JournalEntry
+  importedAt: DateTime!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  bankAccount(id: ID!): BankAccount
+  bankAccounts(companyId: ID!, activeOnly: Boolean = true): [BankAccount!]!
+  unmatchedTransactions(
+    companyId: ID!
+    bankAccountId: ID
+    limit: Int = 50
+    offset: Int = 0
+  ): [BankTransaction!]!
+}

@@ -1,0 +1,91 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires"])
+
+type Query {
+  royaltyRates(country: String, planType: String): [RoyaltyRate!]!
+  artistPayouts(artistId: ID!): [ArtistPayout!]!
+  contentTakedowns(trackId: ID, episodeId: ID): [ContentTakedown!]!
+  contentReports(userId: ID): [ContentReport!]!
+}
+
+type Artist @key(fields: "id") {
+  id: ID!
+  payouts: [ArtistPayout!]!
+}
+
+type Track @key(fields: "id") {
+  id: ID!
+  contentTakedowns: [ContentTakedown!]!
+  contentReports: [ContentReport!]!
+}
+
+type Episode @key(fields: "id") {
+  id: ID!
+  contentTakedowns: [ContentTakedown!]!
+  contentReports: [ContentReport!]!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  contentReports: [ContentReport!]!
+}
+
+type Label @key(fields: "id") {
+  id: ID!
+  payouts: [ArtistPayout!]!
+}
+
+type RoyaltyRate {
+  id: ID!
+  country: String!
+  ratePerStream: Float!
+  planType: String!
+  streamType: String!
+  effectiveFrom: String!
+  effectiveTo: String
+}
+
+type ArtistPayout {
+  id: ID!
+  artistId: ID!
+  artist: Artist!
+  labelId: ID
+  label: Label
+  periodStart: String!
+  periodEnd: String!
+  totalStreams: Int!
+  premiumStreams: Int!
+  freeStreams: Int!
+  amount: Float!
+  currency: String!
+  status: String!
+  paidAt: String
+}
+
+type ContentTakedown {
+  id: ID!
+  trackId: ID
+  track: Track
+  episodeId: ID
+  episode: Episode
+  reason: String!
+  requestedBy: String
+  jurisdiction: String
+  effectiveFrom: String!
+  effectiveTo: String
+  createdAt: String!
+}
+
+type ContentReport {
+  id: ID!
+  userId: ID!
+  user: User!
+  trackId: ID
+  track: Track
+  episodeId: ID
+  episode: Episode
+  reportType: String!
+  description: String
+  status: String!
+  createdAt: String!
+}

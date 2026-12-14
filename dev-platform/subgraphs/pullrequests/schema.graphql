@@ -1,0 +1,83 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum MergeMethod { MERGE SQUASH REBASE }
+enum ReviewState { PENDING COMMENTED APPROVED CHANGES_REQUESTED DISMISSED }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Issue @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type PullRequest @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  issue: Issue!
+  number: Int!
+  headBranch: String!
+  headRepo: Repository
+  baseBranch: String!
+  baseRepo: Repository!
+  mergeCommitSha: String
+  mergeableState: String
+  isDraft: Boolean
+  isMerged: Boolean
+  mergedAt: String
+  mergedBy: User
+  mergeMethod: MergeMethod
+  reviewCommentsCount: Int
+  commitsCount: Int
+  additions: Int
+  deletions: Int
+  changedFilesCount: Int
+  maintainerCanModify: Boolean
+  createdAt: String!
+  updatedAt: String!
+
+  reviews: [PrReview!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type PrReview @key(fields: "id") {
+  id: ID!
+  pullRequest: PullRequest!
+  reviewer: User!
+  commitId: String!
+  body: String
+  state: ReviewState!
+  submittedAt: String!
+
+  comments: [PrReviewComment!]!
+}
+
+type PrReviewComment @key(fields: "id") {
+  id: ID!
+  review: PrReview!
+  pullRequest: PullRequest!
+  commitId: String!
+  path: String!
+  diffHunk: String
+  position: Int
+  originalPosition: Int
+  body: String!
+  inReplyTo: PrReviewComment
+  createdAt: String!
+  updatedAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  pullRequest(id: ID!): PullRequest
+  pullRequestByNumber(repoId: ID!, number: Int!): PullRequest
+  pullRequests(repoId: ID!, isMerged: Boolean, limit: Int = 20, offset: Int = 0): [PullRequest!]!
+  prReview(id: ID!): PrReview
+}

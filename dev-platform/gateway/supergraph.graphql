@@ -1,0 +1,1064 @@
+schema
+  @link(url: "https://specs.apollo.dev/link/v1.0")
+  @link(url: "https://specs.apollo.dev/join/v0.3", for: EXECUTION)
+{
+  query: Query
+}
+
+directive @join__enumValue(graph: join__Graph!) repeatable on ENUM_VALUE
+
+directive @join__field(graph: join__Graph, requires: join__FieldSet, provides: join__FieldSet, type: String, external: Boolean, override: String, usedOverridden: Boolean) repeatable on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
+
+directive @join__graph(name: String!, url: String!) on ENUM_VALUE
+
+directive @join__implements(graph: join__Graph!, interface: String!) repeatable on OBJECT | INTERFACE
+
+directive @join__type(graph: join__Graph!, key: join__FieldSet, extension: Boolean! = false, resolvable: Boolean! = true, isInterfaceObject: Boolean! = false) repeatable on OBJECT | INTERFACE | UNION | ENUM | INPUT_OBJECT | SCALAR
+
+directive @join__unionMember(graph: join__Graph!, member: String!) repeatable on UNION
+
+directive @link(url: String, as: String, for: link__Purpose, import: [link__Import]) repeatable on SCHEMA
+
+type AuditEvent
+  @join__type(graph: AUDIT)
+{
+  id: ID!
+  actor: User
+  organization: Organization
+  action: String!
+  targetType: String
+  targetId: String
+  metadata: String
+  ipAddress: String
+  userAgent: String
+  countryCode: String
+  createdAt: String!
+}
+
+type Branch
+  @join__type(graph: GIT, key: "id")
+{
+  id: ID!
+  repository: Repository!
+  name: String!
+  commitSha: String!
+  isProtected: Boolean
+  createdAt: String!
+  updatedAt: String!
+  protectionRules: BranchProtectionRules
+}
+
+type BranchProtectionRules
+  @join__type(graph: GIT)
+{
+  id: ID!
+  requiredApprovingReviewCount: Int
+  dismissStaleReviews: Boolean
+  requireCodeOwnerReviews: Boolean
+  requireLastPushApproval: Boolean
+  requireStatusChecks: Boolean
+  requireBranchesUpToDate: Boolean
+  requiredStatusChecks: [String!]
+  restrictPushes: Boolean
+  allowForcePushes: Boolean
+  allowDeletions: Boolean
+  requireSignedCommits: Boolean
+  requireLinearHistory: Boolean
+  enforceAdmins: Boolean
+  lockBranch: Boolean
+  allowForkSyncing: Boolean
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Codeowner
+  @join__type(graph: GIT)
+{
+  id: ID!
+  repository: Repository!
+  pathPattern: String!
+  ownerUser: User
+  ownerTeam: Team
+  priority: Int
+  createdAt: String!
+}
+
+type Collaborator
+  @join__type(graph: REPOSITORY)
+{
+  id: ID!
+  user: User!
+  permission: CollaboratorPermission!
+  invitedBy: User
+  createdAt: String!
+}
+
+enum CollaboratorPermission
+  @join__type(graph: REPOSITORY)
+{
+  NONE @join__enumValue(graph: REPOSITORY)
+  READ @join__enumValue(graph: REPOSITORY)
+  TRIAGE @join__enumValue(graph: REPOSITORY)
+  WRITE @join__enumValue(graph: REPOSITORY)
+  MAINTAIN @join__enumValue(graph: REPOSITORY)
+  ADMIN @join__enumValue(graph: REPOSITORY)
+}
+
+type Comment
+  @join__type(graph: ISSUES, key: "id")
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+{
+  id: ID!
+  issue: Issue! @join__field(graph: ISSUES)
+  author: User @join__field(graph: ISSUES)
+  body: String! @join__field(graph: ISSUES)
+  reactionsCount: Int @join__field(graph: ISSUES)
+  isMinimized: Boolean @join__field(graph: ISSUES)
+  minimizedReason: String @join__field(graph: ISSUES)
+  createdAt: String! @join__field(graph: ISSUES)
+  updatedAt: String! @join__field(graph: ISSUES)
+  deletedAt: String @join__field(graph: ISSUES)
+}
+
+type Commit
+  @join__type(graph: GIT, key: "id")
+{
+  id: ID!
+  sha: String!
+  message: String!
+  author: User
+  committer: User
+  authorName: String
+  authorEmail: String
+  authorDate: String!
+  committerName: String
+  committerEmail: String
+  committerDate: String!
+  treeSha: String!
+  parentCount: Int
+  additions: Int
+  deletions: Int
+  totalChanges: Int
+  createdAt: String!
+  parents: [Commit!]!
+  files: [CommitFile!]!
+}
+
+type CommitFile
+  @join__type(graph: GIT)
+{
+  id: ID!
+  filename: String!
+  status: CommitFileStatus!
+  additions: Int
+  deletions: Int
+  changes: Int
+  patch: String
+  previousFilename: String
+}
+
+enum CommitFileStatus
+  @join__type(graph: GIT)
+{
+  ADDED @join__enumValue(graph: GIT)
+  REMOVED @join__enumValue(graph: GIT)
+  MODIFIED @join__enumValue(graph: GIT)
+  RENAMED @join__enumValue(graph: GIT)
+  COPIED @join__enumValue(graph: GIT)
+}
+
+type Contribution
+  @join__type(graph: ENGAGEMENT)
+{
+  id: ID!
+  user: User!
+  repository: Repository!
+  contributionDate: String!
+  commitCount: Int
+  issueCount: Int
+  prCount: Int
+  reviewCount: Int
+}
+
+type Discussion
+  @join__type(graph: DISCUSSIONS, key: "id")
+  @join__type(graph: NOTIFICATIONS, key: "id", resolvable: false)
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+{
+  id: ID!
+  repository: Repository! @join__field(graph: DISCUSSIONS)
+  number: Int! @join__field(graph: DISCUSSIONS)
+  category: DiscussionCategory! @join__field(graph: DISCUSSIONS)
+  title: String! @join__field(graph: DISCUSSIONS)
+  body: String @join__field(graph: DISCUSSIONS)
+  author: User @join__field(graph: DISCUSSIONS)
+  state: DiscussionState! @join__field(graph: DISCUSSIONS)
+  isAnswered: Boolean @join__field(graph: DISCUSSIONS)
+  answerComment: DiscussionComment @join__field(graph: DISCUSSIONS)
+  commentsCount: Int @join__field(graph: DISCUSSIONS)
+  reactionsCount: Int @join__field(graph: DISCUSSIONS)
+  upvotesCount: Int @join__field(graph: DISCUSSIONS)
+  isLocked: Boolean @join__field(graph: DISCUSSIONS)
+  lockReason: String @join__field(graph: DISCUSSIONS)
+  createdAt: String! @join__field(graph: DISCUSSIONS)
+  updatedAt: String! @join__field(graph: DISCUSSIONS)
+  comments: [DiscussionComment!]! @join__field(graph: DISCUSSIONS)
+}
+
+type DiscussionCategory
+  @join__type(graph: DISCUSSIONS, key: "id")
+{
+  id: ID!
+  repository: Repository!
+  name: String!
+  slug: String!
+  description: String
+  emoji: String
+  isAnswerable: Boolean
+  createdAt: String!
+}
+
+type DiscussionComment
+  @join__type(graph: DISCUSSIONS, key: "id")
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+{
+  id: ID!
+  discussion: Discussion! @join__field(graph: DISCUSSIONS)
+  author: User @join__field(graph: DISCUSSIONS)
+  body: String! @join__field(graph: DISCUSSIONS)
+  replyTo: DiscussionComment @join__field(graph: DISCUSSIONS)
+  isAnswer: Boolean @join__field(graph: DISCUSSIONS)
+  reactionsCount: Int @join__field(graph: DISCUSSIONS)
+  upvotesCount: Int @join__field(graph: DISCUSSIONS)
+  isMinimized: Boolean @join__field(graph: DISCUSSIONS)
+  minimizedReason: String @join__field(graph: DISCUSSIONS)
+  createdAt: String! @join__field(graph: DISCUSSIONS)
+  updatedAt: String! @join__field(graph: DISCUSSIONS)
+  deletedAt: String @join__field(graph: DISCUSSIONS)
+}
+
+enum DiscussionState
+  @join__type(graph: DISCUSSIONS)
+{
+  OPEN @join__enumValue(graph: DISCUSSIONS)
+  CLOSED @join__enumValue(graph: DISCUSSIONS)
+  LOCKED @join__enumValue(graph: DISCUSSIONS)
+}
+
+type EmailAddress
+  @join__type(graph: IDENTITY)
+{
+  id: ID!
+  email: String!
+  isPrimary: Boolean
+  isVerified: Boolean
+  isPublic: Boolean
+  createdAt: String!
+}
+
+type Fork
+  @join__type(graph: ENGAGEMENT)
+{
+  id: ID!
+  sourceRepo: Repository!
+  forkRepo: Repository!
+  createdAt: String!
+}
+
+type Gist
+  @join__type(graph: GISTS, key: "id")
+{
+  id: ID!
+  owner: User
+  gistId: String!
+  description: String
+  isPublic: Boolean
+  filesCount: Int
+  commentsCount: Int
+  forksCount: Int
+  starsCount: Int
+  createdAt: String!
+  updatedAt: String!
+  files: [GistFile!]!
+}
+
+type GistFile
+  @join__type(graph: GISTS)
+{
+  id: ID!
+  filename: String!
+  content: String
+  sizeBytes: Int
+  language: String
+}
+
+type GpgKey
+  @join__type(graph: IDENTITY)
+{
+  id: ID!
+  keyId: String!
+  publicKey: String!
+  emails: [String!]
+  createdAt: String!
+}
+
+type Issue
+  @join__type(graph: ISSUES, key: "id")
+  @join__type(graph: NOTIFICATIONS, key: "id", resolvable: false)
+  @join__type(graph: PULLREQUESTS, key: "id", resolvable: false)
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+{
+  id: ID!
+  repository: Repository! @join__field(graph: ISSUES)
+  number: Int! @join__field(graph: ISSUES)
+  title: String! @join__field(graph: ISSUES)
+  body: String @join__field(graph: ISSUES)
+  state: IssueState! @join__field(graph: ISSUES)
+  stateReason: IssueStateReason @join__field(graph: ISSUES)
+  author: User @join__field(graph: ISSUES)
+  milestone: Milestone @join__field(graph: ISSUES)
+  isLocked: Boolean @join__field(graph: ISSUES)
+  lockReason: String @join__field(graph: ISSUES)
+  commentsCount: Int @join__field(graph: ISSUES)
+  reactionsCount: Int @join__field(graph: ISSUES)
+  closedAt: String @join__field(graph: ISSUES)
+  closedBy: User @join__field(graph: ISSUES)
+  createdAt: String! @join__field(graph: ISSUES)
+  updatedAt: String! @join__field(graph: ISSUES)
+  assignees: [User!]! @join__field(graph: ISSUES)
+  labels: [Label!]! @join__field(graph: ISSUES)
+  comments: [Comment!]! @join__field(graph: ISSUES)
+}
+
+enum IssueState
+  @join__type(graph: ISSUES)
+{
+  OPEN @join__enumValue(graph: ISSUES)
+  CLOSED @join__enumValue(graph: ISSUES)
+}
+
+enum IssueStateReason
+  @join__type(graph: ISSUES)
+{
+  COMPLETED @join__enumValue(graph: ISSUES)
+  NOT_PLANNED @join__enumValue(graph: ISSUES)
+  REOPENED @join__enumValue(graph: ISSUES)
+}
+
+scalar join__FieldSet
+
+enum join__Graph {
+  ACTIONS @join__graph(name: "actions", url: "http://localhost:4012")
+  AUDIT @join__graph(name: "audit", url: "http://localhost:4015")
+  DISCUSSIONS @join__graph(name: "discussions", url: "http://localhost:4008")
+  ENGAGEMENT @join__graph(name: "engagement", url: "http://localhost:4004")
+  GISTS @join__graph(name: "gists", url: "http://localhost:4014")
+  GIT @join__graph(name: "git", url: "http://localhost:4005")
+  IDENTITY @join__graph(name: "identity", url: "http://localhost:4001")
+  ISSUES @join__graph(name: "issues", url: "http://localhost:4006")
+  NOTIFICATIONS @join__graph(name: "notifications", url: "http://localhost:4010")
+  ORGANIZATION @join__graph(name: "organization", url: "http://localhost:4002")
+  PULLREQUESTS @join__graph(name: "pullrequests", url: "http://localhost:4007")
+  REACTIONS @join__graph(name: "reactions", url: "http://localhost:4013")
+  RELEASES @join__graph(name: "releases", url: "http://localhost:4009")
+  REPOSITORY @join__graph(name: "repository", url: "http://localhost:4003")
+  WEBHOOKS @join__graph(name: "webhooks", url: "http://localhost:4011")
+}
+
+type Label
+  @join__type(graph: ISSUES, key: "id")
+{
+  id: ID!
+  repository: Repository
+  name: String!
+  description: String
+  color: String!
+  isDefault: Boolean
+}
+
+scalar link__Import
+
+enum link__Purpose {
+  """
+  `SECURITY` features provide metadata necessary to securely resolve fields.
+  """
+  SECURITY
+
+  """
+  `EXECUTION` features provide metadata necessary for operation execution.
+  """
+  EXECUTION
+}
+
+enum MemberVisibility
+  @join__type(graph: ORGANIZATION)
+{
+  PUBLIC @join__enumValue(graph: ORGANIZATION)
+  PRIVATE @join__enumValue(graph: ORGANIZATION)
+}
+
+enum MergeMethod
+  @join__type(graph: PULLREQUESTS)
+{
+  MERGE @join__enumValue(graph: PULLREQUESTS)
+  SQUASH @join__enumValue(graph: PULLREQUESTS)
+  REBASE @join__enumValue(graph: PULLREQUESTS)
+}
+
+type Milestone
+  @join__type(graph: ISSUES, key: "id")
+{
+  id: ID!
+  repository: Repository!
+  number: Int!
+  title: String!
+  description: String
+  state: MilestoneState
+  dueOn: String
+  createdAt: String!
+  updatedAt: String!
+  closedAt: String
+}
+
+enum MilestoneState
+  @join__type(graph: ISSUES)
+{
+  OPEN @join__enumValue(graph: ISSUES)
+  CLOSED @join__enumValue(graph: ISSUES)
+}
+
+type Notification
+  @join__type(graph: NOTIFICATIONS)
+{
+  id: ID!
+  user: User!
+  repository: Repository
+  reason: String!
+  isUnread: Boolean
+  isDone: Boolean
+  updatedAt: String!
+  lastReadAt: String
+  createdAt: String!
+  issue: Issue
+  pullRequest: PullRequest
+  commitSha: String
+  release: Release
+  discussion: Discussion
+}
+
+type Organization
+  @join__type(graph: AUDIT, key: "id", resolvable: false)
+  @join__type(graph: ORGANIZATION, key: "id")
+{
+  id: ID!
+  user: User! @join__field(graph: ORGANIZATION)
+  billingEmail: String @join__field(graph: ORGANIZATION)
+  plan: OrgPlan @join__field(graph: ORGANIZATION)
+  twoFactorRequirementEnabled: Boolean @join__field(graph: ORGANIZATION)
+  defaultRepoPermission: OrgDefaultPermission @join__field(graph: ORGANIZATION)
+  members: [OrgMember!]! @join__field(graph: ORGANIZATION)
+  teams: [Team!]! @join__field(graph: ORGANIZATION)
+}
+
+enum OrgDefaultPermission
+  @join__type(graph: ORGANIZATION)
+{
+  NONE @join__enumValue(graph: ORGANIZATION)
+  READ @join__enumValue(graph: ORGANIZATION)
+  WRITE @join__enumValue(graph: ORGANIZATION)
+  ADMIN @join__enumValue(graph: ORGANIZATION)
+}
+
+type OrgMember
+  @join__type(graph: ORGANIZATION)
+{
+  id: ID!
+  organization: Organization!
+  user: User!
+  role: OrgMemberRole!
+  state: OrgMemberState!
+  visibility: MemberVisibility
+  createdAt: String!
+  updatedAt: String!
+}
+
+enum OrgMemberRole
+  @join__type(graph: ORGANIZATION)
+{
+  MEMBER @join__enumValue(graph: ORGANIZATION)
+  ADMIN @join__enumValue(graph: ORGANIZATION)
+  BILLING_MANAGER @join__enumValue(graph: ORGANIZATION)
+}
+
+enum OrgMemberState
+  @join__type(graph: ORGANIZATION)
+{
+  ACTIVE @join__enumValue(graph: ORGANIZATION)
+  PENDING @join__enumValue(graph: ORGANIZATION)
+}
+
+enum OrgPlan
+  @join__type(graph: ORGANIZATION)
+{
+  FREE @join__enumValue(graph: ORGANIZATION)
+  TEAM @join__enumValue(graph: ORGANIZATION)
+  ENTERPRISE @join__enumValue(graph: ORGANIZATION)
+}
+
+type PrReview
+  @join__type(graph: PULLREQUESTS, key: "id")
+{
+  id: ID!
+  pullRequest: PullRequest!
+  reviewer: User!
+  commitId: String!
+  body: String
+  state: ReviewState!
+  submittedAt: String!
+  comments: [PrReviewComment!]!
+}
+
+type PrReviewComment
+  @join__type(graph: PULLREQUESTS, key: "id")
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+{
+  id: ID!
+  review: PrReview! @join__field(graph: PULLREQUESTS)
+  pullRequest: PullRequest! @join__field(graph: PULLREQUESTS)
+  commitId: String! @join__field(graph: PULLREQUESTS)
+  path: String! @join__field(graph: PULLREQUESTS)
+  diffHunk: String @join__field(graph: PULLREQUESTS)
+  position: Int @join__field(graph: PULLREQUESTS)
+  originalPosition: Int @join__field(graph: PULLREQUESTS)
+  body: String! @join__field(graph: PULLREQUESTS)
+  inReplyTo: PrReviewComment @join__field(graph: PULLREQUESTS)
+  createdAt: String! @join__field(graph: PULLREQUESTS)
+  updatedAt: String! @join__field(graph: PULLREQUESTS)
+}
+
+type PullRequest
+  @join__type(graph: NOTIFICATIONS, key: "id", resolvable: false)
+  @join__type(graph: PULLREQUESTS, key: "id")
+{
+  id: ID!
+  repository: Repository! @join__field(graph: PULLREQUESTS)
+  issue: Issue! @join__field(graph: PULLREQUESTS)
+  number: Int! @join__field(graph: PULLREQUESTS)
+  headBranch: String! @join__field(graph: PULLREQUESTS)
+  headRepo: Repository @join__field(graph: PULLREQUESTS)
+  baseBranch: String! @join__field(graph: PULLREQUESTS)
+  baseRepo: Repository! @join__field(graph: PULLREQUESTS)
+  mergeCommitSha: String @join__field(graph: PULLREQUESTS)
+  mergeableState: String @join__field(graph: PULLREQUESTS)
+  isDraft: Boolean @join__field(graph: PULLREQUESTS)
+  isMerged: Boolean @join__field(graph: PULLREQUESTS)
+  mergedAt: String @join__field(graph: PULLREQUESTS)
+  mergedBy: User @join__field(graph: PULLREQUESTS)
+  mergeMethod: MergeMethod @join__field(graph: PULLREQUESTS)
+  reviewCommentsCount: Int @join__field(graph: PULLREQUESTS)
+  commitsCount: Int @join__field(graph: PULLREQUESTS)
+  additions: Int @join__field(graph: PULLREQUESTS)
+  deletions: Int @join__field(graph: PULLREQUESTS)
+  changedFilesCount: Int @join__field(graph: PULLREQUESTS)
+  maintainerCanModify: Boolean @join__field(graph: PULLREQUESTS)
+  createdAt: String! @join__field(graph: PULLREQUESTS)
+  updatedAt: String! @join__field(graph: PULLREQUESTS)
+  reviews: [PrReview!]! @join__field(graph: PULLREQUESTS)
+}
+
+type Query
+  @join__type(graph: ACTIONS)
+  @join__type(graph: AUDIT)
+  @join__type(graph: DISCUSSIONS)
+  @join__type(graph: ENGAGEMENT)
+  @join__type(graph: GISTS)
+  @join__type(graph: GIT)
+  @join__type(graph: IDENTITY)
+  @join__type(graph: ISSUES)
+  @join__type(graph: NOTIFICATIONS)
+  @join__type(graph: ORGANIZATION)
+  @join__type(graph: PULLREQUESTS)
+  @join__type(graph: REACTIONS)
+  @join__type(graph: RELEASES)
+  @join__type(graph: REPOSITORY)
+  @join__type(graph: WEBHOOKS)
+{
+  workflow(id: ID!): Workflow @join__field(graph: ACTIONS)
+  workflows(repoId: ID!): [Workflow!]! @join__field(graph: ACTIONS)
+  workflowRun(id: ID!): WorkflowRun @join__field(graph: ACTIONS)
+  workflowRuns(repoId: ID!, status: RunStatus, limit: Int = 20): [WorkflowRun!]! @join__field(graph: ACTIONS)
+  auditEvents(orgId: ID!, action: String, limit: Int = 50, offset: Int = 0): [AuditEvent!]! @join__field(graph: AUDIT)
+  auditEventsByActor(actorId: ID!, limit: Int = 50): [AuditEvent!]! @join__field(graph: AUDIT)
+  discussion(id: ID!): Discussion @join__field(graph: DISCUSSIONS)
+  discussions(repoId: ID!, state: DiscussionState, limit: Int = 20): [Discussion!]! @join__field(graph: DISCUSSIONS)
+  discussionCategories(repoId: ID!): [DiscussionCategory!]! @join__field(graph: DISCUSSIONS)
+  stargazers(repoId: ID!, limit: Int = 20): [Star!]! @join__field(graph: ENGAGEMENT)
+  watchers(repoId: ID!, limit: Int = 20): [Watch!]! @join__field(graph: ENGAGEMENT)
+  forks(repoId: ID!, limit: Int = 20): [Fork!]! @join__field(graph: ENGAGEMENT)
+  userContributions(userId: ID!, limit: Int = 30): [Contribution!]! @join__field(graph: ENGAGEMENT)
+  gist(id: ID!): Gist @join__field(graph: GISTS)
+  gistByGistId(gistId: String!): Gist @join__field(graph: GISTS)
+  userGists(userId: ID!, limit: Int = 20): [Gist!]! @join__field(graph: GISTS)
+  branch(id: ID!): Branch @join__field(graph: GIT)
+  branches(repoId: ID!): [Branch!]! @join__field(graph: GIT)
+  commit(id: ID!): Commit @join__field(graph: GIT)
+  commitBySha(sha: String!): Commit @join__field(graph: GIT)
+  repoCommits(repoId: ID!, limit: Int = 20): [Commit!]! @join__field(graph: GIT)
+  tag(id: ID!): Tag @join__field(graph: GIT)
+  tags(repoId: ID!): [Tag!]! @join__field(graph: GIT)
+  codeowners(repoId: ID!): [Codeowner!]! @join__field(graph: GIT)
+  user(id: ID!): User @join__field(graph: IDENTITY)
+  userByUsername(username: String!): User @join__field(graph: IDENTITY)
+  users(limit: Int = 20, offset: Int = 0): [User!]! @join__field(graph: IDENTITY)
+  issue(id: ID!): Issue @join__field(graph: ISSUES)
+  issueByNumber(repoId: ID!, number: Int!): Issue @join__field(graph: ISSUES)
+  issues(repoId: ID!, state: IssueState, limit: Int = 20, offset: Int = 0): [Issue!]! @join__field(graph: ISSUES)
+  milestone(id: ID!): Milestone @join__field(graph: ISSUES)
+  milestones(repoId: ID!): [Milestone!]! @join__field(graph: ISSUES)
+  label(id: ID!): Label @join__field(graph: ISSUES)
+  labels(repoId: ID!): [Label!]! @join__field(graph: ISSUES)
+  comment(id: ID!): Comment @join__field(graph: ISSUES)
+  notifications(userId: ID!, unreadOnly: Boolean, limit: Int = 20): [Notification!]! @join__field(graph: NOTIFICATIONS)
+  notification(id: ID!): Notification @join__field(graph: NOTIFICATIONS)
+  organization(id: ID!): Organization @join__field(graph: ORGANIZATION)
+  organizations(limit: Int = 20, offset: Int = 0): [Organization!]! @join__field(graph: ORGANIZATION)
+  team(id: ID!): Team @join__field(graph: ORGANIZATION)
+  pullRequest(id: ID!): PullRequest @join__field(graph: PULLREQUESTS)
+  pullRequestByNumber(repoId: ID!, number: Int!): PullRequest @join__field(graph: PULLREQUESTS)
+  pullRequests(repoId: ID!, isMerged: Boolean, limit: Int = 20, offset: Int = 0): [PullRequest!]! @join__field(graph: PULLREQUESTS)
+  prReview(id: ID!): PrReview @join__field(graph: PULLREQUESTS)
+  reactionsForIssue(issueId: ID!): [Reaction!]! @join__field(graph: REACTIONS)
+  reactionsForComment(commentId: ID!): [Reaction!]! @join__field(graph: REACTIONS)
+  reactionsForDiscussion(discussionId: ID!): [Reaction!]! @join__field(graph: REACTIONS)
+  release(id: ID!): Release @join__field(graph: RELEASES)
+  releases(repoId: ID!, limit: Int = 10): [Release!]! @join__field(graph: RELEASES)
+  repository(id: ID!): Repository @join__field(graph: REPOSITORY)
+  repositoryByName(owner: String!, name: String!): Repository @join__field(graph: REPOSITORY)
+  repositories(limit: Int = 20, offset: Int = 0): [Repository!]! @join__field(graph: REPOSITORY)
+  webhook(id: ID!): Webhook @join__field(graph: WEBHOOKS)
+  webhooks(ownerId: ID!, repoId: ID): [Webhook!]! @join__field(graph: WEBHOOKS)
+}
+
+type Reaction
+  @join__type(graph: REACTIONS)
+{
+  id: ID!
+  user: User!
+  content: ReactionContent!
+  createdAt: String!
+  issue: Issue
+  comment: Comment
+  prReviewComment: PrReviewComment
+  release: Release
+  discussion: Discussion
+  discussionComment: DiscussionComment
+}
+
+enum ReactionContent
+  @join__type(graph: REACTIONS)
+{
+  PLUS_ONE @join__enumValue(graph: REACTIONS)
+  MINUS_ONE @join__enumValue(graph: REACTIONS)
+  LAUGH @join__enumValue(graph: REACTIONS)
+  CONFUSED @join__enumValue(graph: REACTIONS)
+  HEART @join__enumValue(graph: REACTIONS)
+  HOORAY @join__enumValue(graph: REACTIONS)
+  EYES @join__enumValue(graph: REACTIONS)
+  ROCKET @join__enumValue(graph: REACTIONS)
+}
+
+type Release
+  @join__type(graph: NOTIFICATIONS, key: "id", resolvable: false)
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+  @join__type(graph: RELEASES, key: "id")
+{
+  id: ID!
+  repository: Repository! @join__field(graph: RELEASES)
+  tag: Tag @join__field(graph: RELEASES)
+  author: User @join__field(graph: RELEASES)
+  name: String @join__field(graph: RELEASES)
+  body: String @join__field(graph: RELEASES)
+  isDraft: Boolean @join__field(graph: RELEASES)
+  isPrerelease: Boolean @join__field(graph: RELEASES)
+  targetCommitish: String @join__field(graph: RELEASES)
+  createdAt: String! @join__field(graph: RELEASES)
+  publishedAt: String @join__field(graph: RELEASES)
+  updatedAt: String! @join__field(graph: RELEASES)
+  assets: [ReleaseAsset!]! @join__field(graph: RELEASES)
+}
+
+type ReleaseAsset
+  @join__type(graph: RELEASES)
+{
+  id: ID!
+  name: String!
+  sizeBytes: Int!
+  downloadCount: Int
+  contentType: String
+  storageUrl: String
+  createdAt: String!
+}
+
+type RepoLanguage
+  @join__type(graph: REPOSITORY)
+{
+  id: ID!
+  language: String!
+  bytes: Int!
+  percentage: Float!
+  isPrimary: Boolean
+}
+
+type RepoSettings
+  @join__type(graph: REPOSITORY)
+{
+  allowSquashMerge: Boolean
+  allowMergeCommit: Boolean
+  allowRebaseMerge: Boolean
+  deleteBranchOnMerge: Boolean
+  allowAutoMerge: Boolean
+  requireSignedCommits: Boolean
+  updatedAt: String!
+}
+
+type Repository
+  @join__type(graph: ACTIONS, key: "id", resolvable: false)
+  @join__type(graph: DISCUSSIONS, key: "id", resolvable: false)
+  @join__type(graph: ENGAGEMENT, key: "id", resolvable: false)
+  @join__type(graph: GIT, key: "id", resolvable: false)
+  @join__type(graph: ISSUES, key: "id", resolvable: false)
+  @join__type(graph: NOTIFICATIONS, key: "id", resolvable: false)
+  @join__type(graph: PULLREQUESTS, key: "id", resolvable: false)
+  @join__type(graph: RELEASES, key: "id", resolvable: false)
+  @join__type(graph: REPOSITORY, key: "id")
+  @join__type(graph: WEBHOOKS, key: "id", resolvable: false)
+{
+  id: ID!
+  owner: User! @join__field(graph: REPOSITORY)
+  name: String! @join__field(graph: REPOSITORY)
+  fullName: String! @join__field(graph: REPOSITORY)
+  description: String @join__field(graph: REPOSITORY)
+  homepage: String @join__field(graph: REPOSITORY)
+  defaultBranch: String @join__field(graph: REPOSITORY)
+  isPrivate: Boolean @join__field(graph: REPOSITORY)
+  isFork: Boolean @join__field(graph: REPOSITORY)
+  forkedFrom: Repository @join__field(graph: REPOSITORY)
+  isTemplate: Boolean @join__field(graph: REPOSITORY)
+  isArchived: Boolean @join__field(graph: REPOSITORY)
+  isDisabled: Boolean @join__field(graph: REPOSITORY)
+  hasIssues: Boolean @join__field(graph: REPOSITORY)
+  hasProjects: Boolean @join__field(graph: REPOSITORY)
+  hasWiki: Boolean @join__field(graph: REPOSITORY)
+  hasDownloads: Boolean @join__field(graph: REPOSITORY)
+  hasDiscussions: Boolean @join__field(graph: REPOSITORY)
+  sizeKb: Int @join__field(graph: REPOSITORY)
+  starsCount: Int @join__field(graph: REPOSITORY)
+  forksCount: Int @join__field(graph: REPOSITORY)
+  openIssuesCount: Int @join__field(graph: REPOSITORY)
+  watchersCount: Int @join__field(graph: REPOSITORY)
+  pushedAt: String @join__field(graph: REPOSITORY)
+  createdAt: String! @join__field(graph: REPOSITORY)
+  updatedAt: String! @join__field(graph: REPOSITORY)
+  deletedAt: String @join__field(graph: REPOSITORY)
+  languages: [RepoLanguage!]! @join__field(graph: REPOSITORY)
+  topics: [String!]! @join__field(graph: REPOSITORY)
+  settings: RepoSettings @join__field(graph: REPOSITORY)
+  collaborators: [Collaborator!]! @join__field(graph: REPOSITORY)
+  teamAccess: [TeamRepoAccess!]! @join__field(graph: REPOSITORY)
+}
+
+enum ReviewState
+  @join__type(graph: PULLREQUESTS)
+{
+  PENDING @join__enumValue(graph: PULLREQUESTS)
+  COMMENTED @join__enumValue(graph: PULLREQUESTS)
+  APPROVED @join__enumValue(graph: PULLREQUESTS)
+  CHANGES_REQUESTED @join__enumValue(graph: PULLREQUESTS)
+  DISMISSED @join__enumValue(graph: PULLREQUESTS)
+}
+
+enum RunConclusion
+  @join__type(graph: ACTIONS)
+{
+  SUCCESS @join__enumValue(graph: ACTIONS)
+  FAILURE @join__enumValue(graph: ACTIONS)
+  NEUTRAL @join__enumValue(graph: ACTIONS)
+  CANCELLED @join__enumValue(graph: ACTIONS)
+  SKIPPED @join__enumValue(graph: ACTIONS)
+  TIMED_OUT @join__enumValue(graph: ACTIONS)
+  ACTION_REQUIRED @join__enumValue(graph: ACTIONS)
+}
+
+enum RunnerType
+  @join__type(graph: ACTIONS)
+{
+  HOSTED @join__enumValue(graph: ACTIONS)
+  SELF_HOSTED @join__enumValue(graph: ACTIONS)
+}
+
+enum RunStatus
+  @join__type(graph: ACTIONS)
+{
+  QUEUED @join__enumValue(graph: ACTIONS)
+  WAITING @join__enumValue(graph: ACTIONS)
+  IN_PROGRESS @join__enumValue(graph: ACTIONS)
+  COMPLETED @join__enumValue(graph: ACTIONS)
+}
+
+enum SocialPlatform
+  @join__type(graph: IDENTITY)
+{
+  TWITTER @join__enumValue(graph: IDENTITY)
+  LINKEDIN @join__enumValue(graph: IDENTITY)
+  MASTODON @join__enumValue(graph: IDENTITY)
+  FACEBOOK @join__enumValue(graph: IDENTITY)
+  INSTAGRAM @join__enumValue(graph: IDENTITY)
+  YOUTUBE @join__enumValue(graph: IDENTITY)
+  OTHER @join__enumValue(graph: IDENTITY)
+}
+
+type SshKey
+  @join__type(graph: IDENTITY)
+{
+  id: ID!
+  title: String
+  keyFingerprint: String!
+  publicKey: String!
+  isVerified: Boolean
+  createdAt: String!
+  lastUsedAt: String
+}
+
+type Star
+  @join__type(graph: ENGAGEMENT)
+{
+  id: ID!
+  user: User!
+  repository: Repository!
+  createdAt: String!
+}
+
+type Tag
+  @join__type(graph: GIT, key: "id")
+  @join__type(graph: RELEASES, key: "id", resolvable: false)
+{
+  id: ID!
+  repository: Repository! @join__field(graph: GIT)
+  name: String! @join__field(graph: GIT)
+  commitSha: String! @join__field(graph: GIT)
+  message: String @join__field(graph: GIT)
+  tagger: User @join__field(graph: GIT)
+  createdAt: String! @join__field(graph: GIT)
+}
+
+type Team
+  @join__type(graph: GIT, key: "id", resolvable: false)
+  @join__type(graph: ORGANIZATION, key: "id")
+  @join__type(graph: REPOSITORY, key: "id", resolvable: false)
+{
+  id: ID!
+  organization: Organization! @join__field(graph: ORGANIZATION)
+  name: String! @join__field(graph: ORGANIZATION)
+  slug: String! @join__field(graph: ORGANIZATION)
+  description: String @join__field(graph: ORGANIZATION)
+  privacy: TeamPrivacy @join__field(graph: ORGANIZATION)
+  parentTeam: Team @join__field(graph: ORGANIZATION)
+  createdAt: String! @join__field(graph: ORGANIZATION)
+  updatedAt: String! @join__field(graph: ORGANIZATION)
+  members: [TeamMember!]! @join__field(graph: ORGANIZATION)
+  childTeams: [Team!]! @join__field(graph: ORGANIZATION)
+}
+
+type TeamMember
+  @join__type(graph: ORGANIZATION)
+{
+  id: ID!
+  team: Team!
+  user: User!
+  role: TeamMemberRole
+  createdAt: String!
+}
+
+enum TeamMemberRole
+  @join__type(graph: ORGANIZATION)
+{
+  MEMBER @join__enumValue(graph: ORGANIZATION)
+  MAINTAINER @join__enumValue(graph: ORGANIZATION)
+}
+
+enum TeamPrivacy
+  @join__type(graph: ORGANIZATION)
+{
+  SECRET @join__enumValue(graph: ORGANIZATION)
+  CLOSED @join__enumValue(graph: ORGANIZATION)
+}
+
+type TeamRepoAccess
+  @join__type(graph: REPOSITORY)
+{
+  id: ID!
+  team: Team!
+  permission: CollaboratorPermission!
+}
+
+type User
+  @join__type(graph: ACTIONS, key: "id", resolvable: false)
+  @join__type(graph: AUDIT, key: "id", resolvable: false)
+  @join__type(graph: DISCUSSIONS, key: "id", resolvable: false)
+  @join__type(graph: ENGAGEMENT, key: "id", resolvable: false)
+  @join__type(graph: GISTS, key: "id", resolvable: false)
+  @join__type(graph: GIT, key: "id", resolvable: false)
+  @join__type(graph: IDENTITY, key: "id")
+  @join__type(graph: ISSUES, key: "id", resolvable: false)
+  @join__type(graph: NOTIFICATIONS, key: "id", resolvable: false)
+  @join__type(graph: ORGANIZATION, key: "id", resolvable: false)
+  @join__type(graph: PULLREQUESTS, key: "id", resolvable: false)
+  @join__type(graph: REACTIONS, key: "id", resolvable: false)
+  @join__type(graph: RELEASES, key: "id", resolvable: false)
+  @join__type(graph: REPOSITORY, key: "id", resolvable: false)
+  @join__type(graph: WEBHOOKS, key: "id", resolvable: false)
+{
+  id: ID!
+  username: String! @join__field(graph: IDENTITY)
+  email: String @join__field(graph: IDENTITY)
+  displayName: String @join__field(graph: IDENTITY)
+  bio: String @join__field(graph: IDENTITY)
+  avatarUrl: String @join__field(graph: IDENTITY)
+  location: String @join__field(graph: IDENTITY)
+  websiteUrl: String @join__field(graph: IDENTITY)
+  company: String @join__field(graph: IDENTITY)
+  isHireable: Boolean @join__field(graph: IDENTITY)
+  type: UserType! @join__field(graph: IDENTITY)
+  createdAt: String! @join__field(graph: IDENTITY)
+  updatedAt: String! @join__field(graph: IDENTITY)
+  deletedAt: String @join__field(graph: IDENTITY)
+  emails: [EmailAddress!]! @join__field(graph: IDENTITY)
+  sshKeys: [SshKey!]! @join__field(graph: IDENTITY)
+  gpgKeys: [GpgKey!]! @join__field(graph: IDENTITY)
+  socialLinks: [UserSocialLink!]! @join__field(graph: IDENTITY)
+}
+
+type UserSocialLink
+  @join__type(graph: IDENTITY)
+{
+  id: ID!
+  platform: SocialPlatform!
+  url: String!
+  displayName: String
+  createdAt: String!
+}
+
+enum UserType
+  @join__type(graph: IDENTITY)
+{
+  USER @join__enumValue(graph: IDENTITY)
+  ORGANIZATION @join__enumValue(graph: IDENTITY)
+  BOT @join__enumValue(graph: IDENTITY)
+}
+
+type Watch
+  @join__type(graph: ENGAGEMENT)
+{
+  id: ID!
+  user: User!
+  repository: Repository!
+  notificationLevel: WatchNotificationLevel
+  createdAt: String!
+}
+
+enum WatchNotificationLevel
+  @join__type(graph: ENGAGEMENT)
+{
+  ALL @join__enumValue(graph: ENGAGEMENT)
+  PARTICIPATING @join__enumValue(graph: ENGAGEMENT)
+  IGNORE @join__enumValue(graph: ENGAGEMENT)
+  CUSTOM @join__enumValue(graph: ENGAGEMENT)
+}
+
+type Webhook
+  @join__type(graph: WEBHOOKS, key: "id")
+{
+  id: ID!
+  owner: User!
+  repository: Repository
+  url: String!
+  contentType: String
+  events: [String!]!
+  isActive: Boolean
+  encryptionKeyId: String
+  lastDeliveryAt: String
+  lastError: String
+  createdAt: String!
+  updatedAt: String!
+  deliveries(limit: Int = 10): [WebhookDelivery!]!
+}
+
+type WebhookDelivery
+  @join__type(graph: WEBHOOKS)
+{
+  id: ID!
+  webhook: Webhook!
+  eventType: String!
+  responseStatus: Int
+  responseBody: String
+  durationMs: Int
+  isSuccessful: Boolean
+  createdAt: String!
+}
+
+type Workflow
+  @join__type(graph: ACTIONS, key: "id")
+{
+  id: ID!
+  repository: Repository!
+  name: String!
+  path: String!
+  state: WorkflowState
+  createdAt: String!
+  updatedAt: String!
+  runs(limit: Int = 10): [WorkflowRun!]!
+}
+
+type WorkflowJob
+  @join__type(graph: ACTIONS)
+{
+  id: ID!
+  run: WorkflowRun!
+  name: String!
+  status: RunStatus!
+  conclusion: RunConclusion
+  runnerName: String
+  startedAt: String
+  completedAt: String
+  createdAt: String!
+}
+
+type WorkflowRun
+  @join__type(graph: ACTIONS, key: "id")
+{
+  id: ID!
+  workflow: Workflow!
+  runNumber: Int!
+  headBranch: String!
+  headSha: String!
+  event: String!
+  status: RunStatus!
+  conclusion: RunConclusion
+  actor: User
+  runAttempt: Int
+  billableMs: Int
+  runnerType: RunnerType
+  startedAt: String
+  completedAt: String
+  createdAt: String!
+  updatedAt: String!
+  jobs: [WorkflowJob!]!
+}
+
+enum WorkflowState
+  @join__type(graph: ACTIONS)
+{
+  ACTIVE @join__enumValue(graph: ACTIONS)
+  DISABLED @join__enumValue(graph: ACTIONS)
+  DISABLED_FORK @join__enumValue(graph: ACTIONS)
+}

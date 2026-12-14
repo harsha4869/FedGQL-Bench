@@ -1,0 +1,113 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires"])
+
+type User @key(fields: "id") { id: ID! }
+type Agent @key(fields: "id") { id: ID! }
+type Property @key(fields: "id") {
+  id: ID!
+  livingAreaSqft: Int @external
+}
+
+type Listing @key(fields: "id") {
+  id: ID!
+  property: Property!
+  seller: User!
+  listingAgent: Agent
+  listingType: ListingType!
+  status: ListingStatus!
+  price: Float!
+  pricePerSqft: Float @requires(fields: "property { livingAreaSqft }")
+  soldPrice: Float
+  soldDate: String
+  description: String
+  mlsNumber: String
+  listingDate: String!
+  expirationDate: String
+  daysOnMarket: Int!
+  isFeatured: Boolean!
+  virtualTourUrl: String
+  leaseTermMonths: Int
+  securityDeposit: Float
+  petPolicy: String
+  availableDate: String
+  isFurnished: Boolean
+  openHouses: [OpenHouse!]!
+  showings: [Showing!]!
+  agreement: ListingAgreement
+  statusHistory: [ListingStatusChange!]!
+  createdAt: String!
+  updatedAt: String
+  isDeleted: Boolean!
+}
+
+type OpenHouse @key(fields: "id") {
+  id: ID!
+  listing: Listing!
+  startDatetime: String!
+  endDatetime: String!
+  description: String
+  isVirtual: Boolean!
+  virtualLink: String
+  isDeleted: Boolean!
+}
+
+type Showing @key(fields: "id") {
+  id: ID!
+  listing: Listing!
+  buyer: User!
+  buyerAgent: Agent
+  scheduledAt: String!
+  durationMinutes: Int!
+  status: ShowingStatus!
+  feedback: String
+  cancelledReason: String
+  createdAt: String!
+  isDeleted: Boolean!
+}
+
+type ListingAgreement @key(fields: "id") {
+  id: ID!
+  listing: Listing!
+  agent: Agent!
+  agreementType: ListingAgreementType!
+  commissionRate: Float!
+  flatFee: Float
+  startDate: String!
+  expirationDate: String!
+  termsNotes: String
+  isActive: Boolean!
+  signedAt: String
+  isDeleted: Boolean!
+}
+
+type ListingStatusChange {
+  id: ID!
+  fromStatus: String
+  toStatus: String!
+  changedBy: User!
+  reason: String
+  changedAt: String!
+}
+
+enum ListingStatus { ACTIVE PENDING SOLD OFF_MARKET WITHDRAWN EXPIRED }
+enum ListingType { FOR_SALE FOR_RENT AUCTION FORECLOSURE NEW_CONSTRUCTION }
+enum ShowingStatus { REQUESTED CONFIRMED COMPLETED CANCELLED NO_SHOW }
+enum ListingAgreementType { EXCLUSIVE_RIGHT EXCLUSIVE_AGENCY OPEN NET }
+
+extend type Property {
+  activeListing: Listing
+  listingHistory: [Listing!]!
+}
+
+extend type User {
+  listings(status: ListingStatus): [Listing!]!
+}
+
+extend type Agent {
+  activeListings: [Listing!]!
+}
+
+type Query {
+  listing(id: ID!): Listing
+  listingByMls(mlsNumber: String!): Listing
+  searchListings(city: String, state: String, listingType: ListingType, status: ListingStatus, minPrice: Float, maxPrice: Float, minBedrooms: Int): [Listing!]!
+}

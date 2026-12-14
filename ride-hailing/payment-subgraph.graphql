@@ -1,0 +1,128 @@
+# ─────────────────────────────────────────────────
+# Payment Subgraph
+# Owns: Payment, PaymentMethod
+# Team: Billing & Finance
+# ─────────────────────────────────────────────────
+
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external", "@requires"])
+
+# ── Enums ──
+
+enum PaymentMethodType {
+  CREDIT_CARD
+  DEBIT_CARD
+  WALLET
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentChannel {
+  CARD
+  WALLET
+  CASH
+}
+
+# ── Types ──
+
+type Payment @key(fields: "paymentId") {
+  paymentId: ID!
+
+  # ── Cross-subgraph references ──
+  ride: Ride!
+  rider: Rider!
+  driver: Driver!
+
+  # ── Financials ──
+  amount: Float!
+  tipAmount: Float
+  platformFee: Float!
+  driverPayout: Float!
+
+  # ── Payment info ──
+  paymentMethod: PaymentChannel!
+  status: PaymentStatus!
+  transactionRef: String
+  method: PaymentMethod
+
+  createdAt: DateTime!
+}
+
+type PaymentMethod @key(fields: "methodId") {
+  methodId: ID!
+  user: User!
+  type: PaymentMethodType!
+  lastFour: String!
+  token: String!
+  isDefault: Boolean!
+  addedAt: DateTime!
+}
+
+# ── Stub types (owned by other subgraphs) ──
+
+type Ride @key(fields: "rideId") {
+  rideId: ID!
+}
+
+type Rider @key(fields: "riderId", resolvable: false) {
+  riderId: ID!
+}
+
+type Driver @key(fields: "driverId", resolvable: false) {
+  driverId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+# ── Extend Ride with payment (contributed field) ──
+
+extend type Ride {
+  """Payment associated with this ride"""
+  payment: Payment
+}
+
+# ── Extend User with payment methods (contributed field) ──
+
+extend type User {
+  """All payment methods on file"""
+  paymentMethods: [PaymentMethod!]!
+}
+
+# ── Queries ──
+
+type Query {
+  """Look up a payment by ID"""
+  payment(paymentId: ID!): Payment
+
+  """Get payment for a specific ride"""
+  paymentForRide(rideId: ID!): Payment
+
+  """Get all payment methods for a user"""
+  paymentMethods(userId: ID!): [PaymentMethod!]!
+
+  """Earnings summary for a driver in a date range"""
+  driverEarnings(driverId: ID!, from: DateTime!, to: DateTime!): EarningsSummary!
+}
+
+# ── Supporting types ──
+
+type EarningsSummary {
+  totalEarnings: Float!
+  totalTrips: Int!
+  totalTips: Float!
+  totalPlatformFees: Float!
+  netPayout: Float!
+  periodStart: DateTime!
+  periodEnd: DateTime!
+}
+
+# ── Inputs ──
+
+scalar DateTime

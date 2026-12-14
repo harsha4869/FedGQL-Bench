@@ -1,0 +1,96 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+scalar DateTime
+
+enum TransactionType {
+  P2P
+  PURCHASE
+  INVOICE
+  SUBSCRIPTION
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+enum PaymentSourceType {
+  BALANCE
+  FUNDING_SOURCE
+  SPLIT
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  DENIED
+}
+
+enum TransactionRole {
+  SENDER
+  RECEIVER
+  ANY
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  sentTransactions: [Transaction!]!
+  receivedTransactions: [Transaction!]!
+}
+
+type FundingSource @key(fields: "id") {
+  id: ID!
+}
+
+type Transaction @key(fields: "id") {
+  id: ID!
+  sender: User!
+  receiver: User!
+  amount: Float!
+  fee: Float!
+  currency: String!
+  type: TransactionType!
+  status: TransactionStatus!
+  memo: String
+  createdAt: DateTime!
+  paymentMethod: PaymentMethod
+  refunds: [Refund!]!
+}
+
+type PaymentMethod {
+  id: ID!
+  transaction: Transaction!
+  fundingSource: FundingSource
+  sourceType: PaymentSourceType!
+  amountFromBalance: Float!
+  amountFromSource: Float!
+}
+
+type Refund @key(fields: "id") {
+  id: ID!
+  transaction: Transaction!
+  amount: Float!
+  reason: String
+  status: RefundStatus!
+  requestedAt: DateTime!
+  processedAt: DateTime
+}
+
+type Query {
+  transaction(id: ID!): Transaction
+  transactions(
+    senderId: ID
+    receiverId: ID
+    type: TransactionType
+    status: TransactionStatus
+    currency: String
+    limit: Int = 20
+    offset: Int = 0
+  ): [Transaction!]!
+  transactionsByUser(userId: ID!, role: TransactionRole, limit: Int = 20, offset: Int = 0): [Transaction!]!
+  refund(id: ID!): Refund
+  refundsByTransaction(transactionId: ID!): [Refund!]!
+}

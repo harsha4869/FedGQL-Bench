@@ -1,0 +1,164 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  league(leagueId: ID!): League
+  leagues: [League!]!
+  season(seasonId: ID!): Season
+  athleticTeam(teamId: ID!): AthleticTeam
+  athlete(athleteId: ID!): Athlete
+  gameSport(gameSportId: ID!): GameSport
+  athleticArticle(athleticArticleId: ID!): AthleticArticle
+}
+
+type League @key(fields: "leagueId") {
+  leagueId: ID!
+  name: String!
+  abbreviation: String!
+  sport: String!
+  country: String
+  logoUrl: String
+  isActive: Boolean!
+  seasons: [Season!]!
+  teams: [AthleticTeam!]!
+  athletes: [Athlete!]!
+}
+
+type Season @key(fields: "seasonId") {
+  seasonId: ID!
+  league: League!
+  leagueId: ID!
+  name: String!
+  startDate: Date!
+  endDate: Date!
+  isCurrent: Boolean!
+  games: [GameSport!]!
+}
+
+type AthleticTeam @key(fields: "teamId") {
+  teamId: ID!
+  name: String!
+  league: League!
+  leagueId: ID!
+  city: String
+  abbreviation: String
+  logoUrl: String
+  slug: String!
+  arenaName: String
+  foundedYear: Int
+  isActive: Boolean!
+  athletes: [Athlete!]!
+  homeGames: [GameSport!]!
+  awayGames: [GameSport!]!
+  articles: [AthleticArticleTeam!]!
+  followers: [UserTeamFollow!]!
+}
+
+type Athlete @key(fields: "athleteId") {
+  athleteId: ID!
+  firstName: String!
+  lastName: String!
+  displayName: String!
+  slug: String!
+  team: AthleticTeam
+  teamId: ID
+  league: League!
+  leagueId: ID!
+  position: String
+  jerseyNumber: Int
+  birthDate: Date
+  nationality: String
+  heightCm: Int
+  weightKg: Int
+  headshotUrl: String
+  isActive: Boolean!
+  createdAt: DateTime!
+  boxScores: [BoxScore!]!
+  articles: [AthleticArticle!]!
+  followers: [UserAthleteFollow!]!
+}
+
+type GameSport @key(fields: "gameSportId") {
+  gameSportId: ID!
+  season: Season!
+  seasonId: ID!
+  homeTeam: AthleticTeam!
+  homeTeamId: ID!
+  awayTeam: AthleticTeam!
+  awayTeamId: ID!
+  venue: String
+  scheduledAt: DateTime!
+  status: GameStatus!
+  homeScore: Int
+  awayScore: Int
+  attendance: Int
+  broadcastInfo: String
+  recapArticle: Article
+  recapArticleId: ID
+  completedAt: DateTime
+  boxScores: [BoxScore!]!
+}
+
+enum GameStatus {
+  SCHEDULED
+  IN_PROGRESS
+  FINAL
+  POSTPONED
+  CANCELED
+}
+
+type BoxScore @key(fields: "boxScoreId") {
+  boxScoreId: ID!
+  game: GameSport!
+  gameSportId: ID!
+  athlete: Athlete!
+  athleteId: ID!
+  team: AthleticTeam!
+  teamId: ID!
+  minutesPlayed: Int
+  statsData: String
+}
+
+type AthleticArticle @key(fields: "athleticArticleId") {
+  athleticArticleId: ID!
+  article: Article!
+  articleId: ID!
+  primaryTeam: AthleticTeam
+  primaryTeamId: ID
+  primaryLeague: League
+  primaryLeagueId: ID
+  primaryAthlete: Athlete
+  primaryAthleteId: ID
+  sport: String!
+  isPremium: Boolean!
+  teams: [AthleticArticleTeam!]!
+}
+
+type AthleticArticleTeam @key(fields: "athleticArticleId teamId") {
+  athleticArticle: AthleticArticle!
+  athleticArticleId: ID!
+  team: AthleticTeam!
+  teamId: ID!
+}
+
+# Entity stubs
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type UserTeamFollow @key(fields: "userId teamId") {
+  userId: ID!
+  teamId: ID!
+}
+
+type UserAthleteFollow @key(fields: "userId athleteId") {
+  userId: ID!
+  athleteId: ID!
+}

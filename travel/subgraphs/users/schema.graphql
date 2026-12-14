@@ -1,0 +1,51 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+enum UserRole { CUSTOMER  ADMIN  PARTNER }
+enum AddressType { HOME  BILLING  WORK }
+enum DocumentType { PASSPORT  NATIONAL_ID  DRIVERS_LICENSE }
+
+type User @key(fields: "id") {
+  id: ID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  phone: String
+  dateOfBirth: String
+  profileImage: String
+  role: UserRole!
+  isActive: Boolean!
+  emailVerified: Boolean!
+  addresses: [UserAddress!]!
+  travelDocuments: [UserTravelDocument!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type UserAddress @key(fields: "id") {
+  id: ID!
+  addressType: AddressType!
+  streetAddress: String!
+  city: String!
+  state: String
+  zipCode: String
+  country: String!
+  isDefault: Boolean!
+  createdAt: String!
+}
+
+type UserTravelDocument {
+  id: ID!
+  documentType: DocumentType!
+  documentNumber: String!
+  issuingCountry: String!
+  expiryDate: String!
+  createdAt: String!
+}
+
+type Query {
+  user(id: ID!): User
+  userByEmail(email: String!): User
+  users(role: UserRole, limit: Int, offset: Int): [User!]!
+}

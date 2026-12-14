@@ -1,0 +1,78 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ════════════════════════════════════════════
+#  USER SUBGRAPH — Owns User, Profile, Device
+#  DB Tables: users, profiles, devices
+# ════════════════════════════════════════════
+
+type Query {
+  """Get a user by ID"""
+  user(id: ID!): User
+
+  """Get a profile by ID"""
+  profile(id: ID!): Profile
+
+  """Get a device by ID"""
+  device(id: ID!): Device
+}
+
+# ── Entity Types ──
+
+type User @key(fields: "id") {
+  id: ID!
+  email: String!
+  phone: String
+  createdAt: DateTime!
+
+  """All profiles under this account (max 5)"""
+  profiles: [Profile!]!
+
+  """All registered devices"""
+  devices: [Device!]!
+
+  """Count of active devices"""
+  activeDeviceCount: Int!
+}
+
+type Profile @key(fields: "id") {
+  id: ID!
+  user: User!
+  name: String!
+  avatarUrl: String
+  maturityLevel: MaturityLevel!
+  language: String!
+  isKids: Boolean!
+}
+
+type Device @key(fields: "id") {
+  id: ID!
+  user: User!
+  deviceName: String
+  deviceType: DeviceType!
+  lastActive: DateTime
+  isActive: Boolean!
+}
+
+# ── Enums ──
+
+enum MaturityLevel {
+  G
+  PG
+  PG13
+  R
+  NC17
+}
+
+enum DeviceType {
+  IOS
+  ANDROID
+  WEB
+  SMART_TV
+  GAME_CONSOLE
+  STREAMING_STICK
+}
+
+# ── Scalars ──
+
+scalar DateTime

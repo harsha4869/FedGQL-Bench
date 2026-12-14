@@ -1,0 +1,86 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type City @key(fields: "id", resolvable: false) { id: ID! }
+
+type Hotel @key(fields: "id") {
+  id: ID!
+  hotelName: String!
+  description: String
+  starRating: Int
+  city: City!
+  streetAddress: String!
+  latitude: Float
+  longitude: Float
+  phone: String
+  email: String
+  website: String
+  checkInTime: String
+  checkOutTime: String
+  isActive: Boolean!
+  amenities: [Amenity!]!
+  roomTypes: [RoomType!]!
+  images: [HotelImage!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Amenity @key(fields: "id") {
+  id: ID!
+  amenityName: String!
+  iconUrl: String
+}
+
+type RoomType @key(fields: "id") {
+  id: ID!
+  hotel: Hotel!
+  roomName: String!
+  description: String
+  maxOccupancy: Int!
+  bedType: String
+  roomSizeSqft: Int
+  basePrice: Float!
+  imageUrl: String
+  isActive: Boolean!
+  availability(dateFrom: String!, dateTo: String!): [RoomAvailability!]!
+}
+
+type RoomAvailability {
+  id: ID!
+  roomType: RoomType!
+  date: String!
+  pricePerNight: Float!
+  roomsAvailable: Int!
+  isBlocked: Boolean!
+}
+
+type HotelImage {
+  id: ID!
+  imageUrl: String!
+  caption: String
+  sortOrder: Int!
+  isPrimary: Boolean!
+}
+
+input SearchHotelsInput {
+  cityId: ID
+  checkIn: String!
+  checkOut: String!
+  guests: Int
+  rooms: Int
+  minStarRating: Int
+  maxPricePerNight: Float
+  amenityIds: [ID!]
+  limit: Int
+  offset: Int
+}
+
+type Query {
+  hotel(id: ID!): Hotel
+  searchHotels(input: SearchHotelsInput!): [Hotel!]!
+  amenity(id: ID!): Amenity
+  amenities: [Amenity!]!
+  roomType(id: ID!): RoomType
+  roomAvailability(roomTypeId: ID!, dateFrom: String!, dateTo: String!): [RoomAvailability!]!
+}

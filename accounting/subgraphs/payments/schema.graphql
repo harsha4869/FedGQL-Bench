@@ -1,0 +1,87 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar Date
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum PaymentType   { RECEIVABLE PAYABLE }
+enum PaymentMethod { CASH CHECK CREDIT_CARD ACH WIRE OTHER }
+enum PaymentStatus { DRAFT POSTED VOIDED REVERSED BOUNCED }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company      @key(fields: "id", resolvable: false) { id: ID! }
+type Customer     @key(fields: "id", resolvable: false) { id: ID! }
+type Vendor       @key(fields: "id", resolvable: false) { id: ID! }
+type Account      @key(fields: "id", resolvable: false) { id: ID! }
+type JournalEntry @key(fields: "id", resolvable: false) { id: ID! }
+type User         @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Entities ────────────────────────────────────────────────
+
+type Payment @key(fields: "id") {
+  id: ID!
+  company: Company!
+  paymentType: PaymentType!
+  customer: Customer
+  vendor: Vendor
+  paymentDate: Date!
+  amount: Decimal!
+  unappliedAmount: Decimal!
+  method: PaymentMethod!
+  referenceNumber: String
+  depositToAccount: Account
+  journalEntry: JournalEntry
+  status: PaymentStatus!
+  memo: String
+  applications: [PaymentApplication!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type PaymentApplication {
+  id: ID!
+  payment: Payment!
+  invoice: Invoice
+  bill: Bill
+  amountApplied: Decimal!
+  appliedAt: DateTime!
+  appliedBy: User!
+  isReversed: Boolean!
+  reversedAt: DateTime
+  reversedBy: User
+  reversalReason: String
+}
+
+# ── Cross-subgraph extensions ──────────────────────────────
+# Extend Invoice to expose its payment applications from this subgraph
+
+type Invoice @key(fields: "id") {
+  id: ID!
+  paymentApplications: [PaymentApplication!]!
+}
+
+# Extend Bill to expose its payment applications from this subgraph
+
+type Bill @key(fields: "id") {
+  id: ID!
+  paymentApplications: [PaymentApplication!]!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  payment(id: ID!): Payment
+  payments(
+    companyId: ID!
+    paymentType: PaymentType
+    status: PaymentStatus
+    startDate: Date
+    endDate: Date
+    limit: Int = 50
+    offset: Int = 0
+  ): [Payment!]!
+}

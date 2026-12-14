@@ -1,0 +1,87 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum IssueState { OPEN CLOSED }
+enum IssueStateReason { COMPLETED NOT_PLANNED REOPENED }
+enum MilestoneState { OPEN CLOSED }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Issue @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  number: Int!
+  title: String!
+  body: String
+  state: IssueState!
+  stateReason: IssueStateReason
+  author: User
+  milestone: Milestone
+  isLocked: Boolean
+  lockReason: String
+  commentsCount: Int
+  reactionsCount: Int
+  closedAt: String
+  closedBy: User
+  createdAt: String!
+  updatedAt: String!
+
+  assignees: [User!]!
+  labels: [Label!]!
+  comments: [Comment!]!
+}
+
+type Milestone @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  number: Int!
+  title: String!
+  description: String
+  state: MilestoneState
+  dueOn: String
+  createdAt: String!
+  updatedAt: String!
+  closedAt: String
+}
+
+type Label @key(fields: "id") {
+  id: ID!
+  repository: Repository
+  name: String!
+  description: String
+  color: String!
+  isDefault: Boolean
+}
+
+type Comment @key(fields: "id") {
+  id: ID!
+  issue: Issue!
+  author: User
+  body: String!
+  reactionsCount: Int
+  isMinimized: Boolean
+  minimizedReason: String
+  createdAt: String!
+  updatedAt: String!
+  deletedAt: String
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  issue(id: ID!): Issue
+  issueByNumber(repoId: ID!, number: Int!): Issue
+  issues(repoId: ID!, state: IssueState, limit: Int = 20, offset: Int = 0): [Issue!]!
+  milestone(id: ID!): Milestone
+  milestones(repoId: ID!): [Milestone!]!
+  label(id: ID!): Label
+  labels(repoId: ID!): [Label!]!
+  comment(id: ID!): Comment
+}

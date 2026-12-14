@@ -1,0 +1,564 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+scalar BigInt
+
+type Query {
+  article(articleId: ID!): Article
+  articles(filter: ArticleFilter, limit: Int = 20, offset: Int = 0): [Article!]!
+  staff(staffId: ID!): Staff
+  section(sectionId: ID!): Section
+  tag(tagId: ID!): Tag
+  mediaAsset(assetId: ID!): MediaAsset
+  liveBlog(liveBlogId: ID!): LiveBlog
+  podcast(podcastId: ID!): Podcast
+  pitch(pitchId: ID!): Pitch
+  assignment(assignmentId: ID!): Assignment
+  editorialBudget(budgetId: ID!): EditorialBudget
+  articleReview(reviewId: ID!): ArticleReview
+}
+
+type Article @key(fields: "articleId") {
+  articleId: ID!
+  headline: String!
+  subHeadline: String
+  slug: String!
+  uri: String!
+  articleType: ArticleType!
+  summary: String
+  body: String!
+  wordCount: Int
+  language: String!
+  source: ArticleSource!
+  wireService: WireService
+  wireServiceId: ID
+  primarySection: Section!
+  primarySectionId: ID!
+  desk: Desk
+  deskId: ID
+  tone: Tone
+  isBreaking: Boolean!
+  isExclusive: Boolean!
+  isFree: Boolean!
+  printPage: String
+  printEditionDate: Date
+  publishedAt: DateTime
+  updatedAt: DateTime
+  deletedAt: DateTime
+  createdAt: DateTime!
+  status: ArticleStatus!
+  bylines: [ArticleByline!]!
+  sections: [ArticleSection!]!
+  tags: [ArticleTag!]!
+  media: [ArticleMedia!]!
+  relationships: [ArticleRelationship!]!
+  revisions: [ArticleRevision!]!
+  corrections: [ArticleCorrection!]!
+  reviews: [ArticleReview!]!
+  assignments: [Assignment!]!
+  pitches: [Pitch!]!
+  liveBlog: LiveBlog
+  podcastEpisodes: [PodcastEpisode!]!
+}
+
+enum ArticleType {
+  NEWS
+  OPINION
+  EDITORIAL
+  REVIEW
+  ANALYSIS
+  INTERACTIVE
+  OBITUARY
+  LETTER
+  LIVE_BLOG
+  INVESTIGATION
+  FEATURE
+  PODCAST_TRANSCRIPT
+}
+
+enum ArticleSource {
+  NYT
+  AP
+  REUTERS
+  AFP
+  ATHLETIC
+}
+
+enum Tone {
+  NEWS
+  OPINION
+  SATIRICAL
+  ANALYTICAL
+  PERSONAL
+}
+
+enum ArticleStatus {
+  DRAFT
+  PITCHED
+  ASSIGNED
+  IN_PROGRESS
+  REVIEW
+  LEGAL_REVIEW
+  FACT_CHECK
+  COPY_EDIT
+  PUBLISHED
+  RETRACTED
+}
+
+input ArticleFilter {
+  status: ArticleStatus
+  articleType: ArticleType
+  sectionId: ID
+  deskId: ID
+  isBreaking: Boolean
+  isExclusive: Boolean
+  isFree: Boolean
+  publishedAfter: DateTime
+  publishedBefore: DateTime
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  role: StaffRole!
+  title: String
+  bio: String
+  headshotUrl: String
+  twitterHandle: String
+  desk: Desk
+  deskId: ID
+  hireDate: Date
+  isActive: Boolean!
+  deletedAt: DateTime
+  createdAt: DateTime!
+  articlesBylined: [ArticleByline!]!
+  authoredPitches: [Pitch!]!
+  assignments: [Assignment!]!
+  mediaUploaded: [MediaAsset!]!
+  podcastsHosted: [PodcastHost!]!
+}
+
+enum StaffRole {
+  REPORTER
+  EDITOR
+  SENIOR_EDITOR
+  PHOTOGRAPHER
+  COLUMNIST
+  CONTRIBUTOR
+  GRAPHICS
+  PRODUCER
+  COPY_EDITOR
+  FACT_CHECKER
+  LEGAL_REVIEWER
+}
+
+type Desk {
+  deskId: ID!
+  name: String!
+  section: Section
+  sectionId: ID
+  editor: Staff
+  editorStaffId: ID
+  createdAt: DateTime!
+  deletedAt: DateTime
+  articles: [Article!]!
+  pitches: [Pitch!]!
+  budgets: [EditorialBudget!]!
+}
+
+type Section @key(fields: "sectionId") {
+  sectionId: ID!
+  name: String!
+  slug: String!
+  parentSection: Section
+  parentSectionId: ID
+  displayOrder: Int!
+  isActive: Boolean!
+  deletedAt: DateTime
+  createdAt: DateTime!
+  articles: [Article!]!
+  desks: [Desk!]!
+  liveBlogs: [LiveBlog!]!
+  podcasts: [Podcast!]!
+  newsletters: [Newsletter!]!
+}
+
+type Newsletter @key(fields: "newsletterId") {
+  newsletterId: ID!
+  name: String!
+  slug: String!
+  description: String
+  frequency: NewsletterFrequency!
+  section: Section
+  sectionId: ID
+  author: Staff
+  authorStaffId: ID
+  isFree: Boolean!
+  isActive: Boolean!
+  deletedAt: DateTime
+  createdAt: DateTime!
+}
+
+enum NewsletterFrequency {
+  DAILY
+  WEEKDAYS
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+}
+
+type Tag {
+  tagId: ID!
+  name: String!
+  tagType: TagType!
+  nytUri: String
+  createdAt: DateTime!
+  articles: [ArticleTag!]!
+}
+
+enum TagType {
+  SUBJECT
+  PERSON
+  ORGANIZATION
+  LOCATION
+  DESCRIPTOR
+  EVENT
+}
+
+type ArticleByline {
+  article: Article!
+  articleId: ID!
+  staff: Staff!
+  staffId: ID!
+  bylineType: BylineType!
+  bylineOrder: Int!
+}
+
+enum BylineType {
+  AUTHOR
+  CONTRIBUTOR
+  PHOTOGRAPHER
+  GRAPHICS
+  VIDEO
+  RESEARCH
+}
+
+type ArticleSection {
+  article: Article!
+  articleId: ID!
+  section: Section!
+  sectionId: ID!
+  isPrimary: Boolean!
+}
+
+type ArticleTag {
+  article: Article!
+  articleId: ID!
+  tag: Tag!
+  tagId: ID!
+  relevanceScore: Float
+}
+
+type MediaAsset {
+  assetId: ID!
+  assetType: AssetType!
+  url: String!
+  caption: String
+  credit: String
+  altText: String
+  width: Int
+  height: Int
+  durationSeconds: Int
+  fileSizeBytes: BigInt
+  mimeType: String
+  uploadedBy: Staff
+  uploadedByStaffId: ID
+  deletedAt: DateTime
+  createdAt: DateTime!
+  articles: [ArticleMedia!]!
+}
+
+enum AssetType {
+  IMAGE
+  VIDEO
+  AUDIO
+  GRAPHIC
+  INFOGRAPHIC
+  INTERACTIVE
+}
+
+type ArticleMedia {
+  article: Article!
+  articleId: ID!
+  asset: MediaAsset!
+  assetId: ID!
+  placement: Placement!
+  displayOrder: Int!
+}
+
+enum Placement {
+  HERO
+  INLINE
+  THUMBNAIL
+  SLIDESHOW
+  COVER
+}
+
+type ArticleRelationship {
+  article: Article!
+  articleId: ID!
+  relatedArticle: Article!
+  relatedArticleId: ID!
+  relationType: RelationType!
+  displayOrder: Int!
+  createdAt: DateTime!
+}
+
+enum RelationType {
+  SERIES
+  SEQUEL
+  RELATED
+  FOLLOW_UP
+  CORRECTION_OF
+  TRANSLATION
+}
+
+type ArticleRevision {
+  revisionId: ID!
+  article: Article!
+  articleId: ID!
+  revisedBy: Staff!
+  revisedByStaffId: ID!
+  revisionNote: String
+  headlineSnapshot: String
+  bodySnapshot: String
+  revisionNumber: Int!
+  createdAt: DateTime!
+}
+
+type ArticleCorrection {
+  correctionId: ID!
+  article: Article!
+  articleId: ID!
+  correctionType: CorrectionType!
+  correctionText: String!
+  issuedBy: Staff
+  issuedByStaffId: ID
+  publishedAt: DateTime!
+}
+
+enum CorrectionType {
+  CORRECTION
+  EDITORS_NOTE
+  RETRACTION
+  UPDATE
+  CLARIFICATION
+}
+
+type WireService {
+  wireServiceId: ID!
+  name: String!
+  code: String!
+  contractStart: Date
+  contractEnd: Date
+  isActive: Boolean!
+  articles: [Article!]!
+}
+
+type LiveBlog {
+  liveBlogId: ID!
+  title: String!
+  slug: String!
+  section: Section!
+  sectionId: ID!
+  status: LiveBlogStatus!
+  startedAt: DateTime!
+  closedAt: DateTime
+  deletedAt: DateTime
+  createdAt: DateTime!
+  updates: [LiveBlogUpdate!]!
+  article: Article
+}
+
+enum LiveBlogStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+type LiveBlogUpdate {
+  updateId: ID!
+  liveBlog: LiveBlog!
+  liveBlogId: ID!
+  staff: Staff!
+  staffId: ID!
+  headline: String
+  body: String!
+  isPinned: Boolean!
+  publishedAt: DateTime!
+}
+
+type Pitch {
+  pitchId: ID!
+  pitchedBy: Staff!
+  pitchedByStaffId: ID!
+  desk: Desk!
+  deskId: ID!
+  headline: String!
+  summary: String!
+  estimatedWordCount: Int
+  targetPublishDate: Date
+  status: PitchStatus!
+  reviewedBy: Staff
+  reviewedByStaffId: ID
+  reviewNotes: String
+  article: Article
+  articleId: ID
+  createdAt: DateTime!
+}
+
+enum PitchStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  SHELVED
+}
+
+type Assignment {
+  assignmentId: ID!
+  article: Article!
+  articleId: ID!
+  assignedTo: Staff!
+  assignedToStaffId: ID!
+  assignedBy: Staff!
+  assignedByStaffId: ID!
+  role: AssignmentRole!
+  deadline: DateTime
+  notes: String
+  status: AssignmentStatus!
+  createdAt: DateTime!
+}
+
+enum AssignmentRole {
+  WRITER
+  PHOTOGRAPHER
+  GRAPHICS
+  VIDEO
+  RESEARCHER
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  COMPLETED
+  REASSIGNED
+  CANCELED
+}
+
+type EditorialBudget {
+  budgetId: ID!
+  desk: Desk!
+  deskId: ID!
+  budgetDate: Date!
+  article: Article
+  articleId: ID
+  headlineSlug: String!
+  priority: Priority!
+  estimatedLength: String
+  notes: String
+  createdAt: DateTime!
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+type ArticleReview {
+  reviewId: ID!
+  article: Article!
+  articleId: ID!
+  reviewType: ReviewType!
+  reviewer: Staff!
+  reviewerId: ID!
+  status: ReviewStatus!
+  notes: String
+  startedAt: DateTime
+  completedAt: DateTime
+  createdAt: DateTime!
+}
+
+enum ReviewType {
+  LEGAL
+  FACT_CHECK
+  SENSITIVITY
+  COPY_EDIT
+  STANDARDS
+}
+
+enum ReviewStatus {
+  PENDING
+  IN_PROGRESS
+  APPROVED
+  FLAGGED
+  REJECTED
+}
+
+type Podcast {
+  podcastId: ID!
+  title: String!
+  slug: String!
+  description: String
+  coverImageUrl: String
+  rssFeedUrl: String
+  appleUrl: String
+  spotifyUrl: String
+  section: Section
+  sectionId: ID
+  isActive: Boolean!
+  deletedAt: DateTime
+  createdAt: DateTime!
+  hosts: [PodcastHost!]!
+  episodes: [PodcastEpisode!]!
+}
+
+type PodcastHost {
+  podcast: Podcast!
+  podcastId: ID!
+  staff: Staff!
+  staffId: ID!
+  role: PodcastHostRole!
+}
+
+enum PodcastHostRole {
+  HOST
+  CO_HOST
+  PRODUCER
+  EDITOR
+}
+
+type PodcastEpisode {
+  episodeId: ID!
+  podcast: Podcast!
+  podcastId: ID!
+  title: String!
+  slug: String!
+  description: String
+  audioUrl: String!
+  transcript: String
+  durationSeconds: Int!
+  episodeNumber: Int
+  seasonNumber: Int
+  guestNames: [String!]
+  relatedArticle: Article
+  relatedArticleId: ID
+  publishedAt: DateTime
+  deletedAt: DateTime
+  createdAt: DateTime!
+}

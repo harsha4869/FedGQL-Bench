@@ -1,0 +1,72 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+scalar DateTime
+
+enum FundingSourceType {
+  BANK_ACCOUNT
+  CREDIT_CARD
+  DEBIT_CARD
+}
+
+enum FundingSourceStatus {
+  ACTIVE
+  EXPIRED
+  REMOVED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  balances: [Balance!]!
+  fundingSources: [FundingSource!]!
+  withdrawals: [Withdrawal!]!
+}
+
+type Balance @key(fields: "id") {
+  id: ID!
+  user: User!
+  currency: String!
+  available: Float!
+  pending: Float!
+  reserved: Float!
+  updatedAt: DateTime!
+}
+
+type FundingSource @key(fields: "id") {
+  id: ID!
+  user: User!
+  type: FundingSourceType!
+  provider: String!
+  lastFour: String!
+  status: FundingSourceStatus!
+  isDefault: Boolean!
+  linkedAt: DateTime!
+}
+
+type Withdrawal @key(fields: "id") {
+  id: ID!
+  user: User!
+  fundingSource: FundingSource!
+  balance: Balance!
+  amount: Float!
+  currency: String!
+  status: WithdrawalStatus!
+  initiatedAt: DateTime!
+  completedAt: DateTime
+}
+
+type Query {
+  balance(id: ID!): Balance
+  balancesByUser(userId: ID!, currency: String): [Balance!]!
+  fundingSource(id: ID!): FundingSource
+  fundingSourcesByUser(userId: ID!, status: FundingSourceStatus): [FundingSource!]!
+  withdrawal(id: ID!): Withdrawal
+  withdrawalsByUser(userId: ID!, status: WithdrawalStatus, limit: Int = 20, offset: Int = 0): [Withdrawal!]!
+}

@@ -1,0 +1,36 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") {
+  id: ID!
+  reviews(limit: Int, offset: Int): [Review!]!
+}
+
+type Booking @key(fields: "id") {
+  id: ID!
+  review: Review
+}
+
+enum ReviewableType { HOTEL  FLIGHT  CAR  ACTIVITY }
+
+type Review @key(fields: "id") {
+  id: ID!
+  user: User!
+  booking: Booking!
+  reviewableType: ReviewableType!
+  reviewableId: ID!
+  rating: Int!
+  title: String
+  reviewText: String
+  isVerified: Boolean!
+  helpfulCount: Int!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Query {
+  review(id: ID!): Review
+  reviewsByEntity(reviewableType: ReviewableType!, reviewableId: ID!, minRating: Int, limit: Int, offset: Int): [Review!]!
+  reviewsByUser(userId: ID!, limit: Int, offset: Int): [Review!]!
+}

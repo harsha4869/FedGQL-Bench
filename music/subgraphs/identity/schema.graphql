@@ -1,0 +1,79 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires", "@provides"])
+
+type Query {
+  user(id: ID!): User
+  users(limit: Int = 20, offset: Int = 0): [User!]!
+  device(id: ID!): Device
+  devices: [Device!]!
+  me: User
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  email: String! @shareable
+  username: String!
+  displayName: String
+  dateOfBirth: String
+  gender: String
+  country: String
+  profileImage: String
+  isActive: Boolean!
+  createdAt: String!
+  updatedAt: String!
+
+  preferences: UserPreferences
+  tasteProfile: UserTasteProfile
+  devices: [Device!]!
+  sessions: [Session!]!
+
+}
+
+type UserPreferences {
+  userId: ID!
+  user: User!
+  explicitContentFilter: Boolean!
+  privateSession: Boolean!
+  audioQuality: String!
+  crossfadeSeconds: Int!
+  autoplay: Boolean!
+  shareListeningActivity: Boolean!
+  updatedAt: String!
+}
+
+type UserTasteProfile {
+  userId: ID!
+  user: User!
+  topGenreIds: [Int!]
+  discoveryRatio: Float
+  updatedAt: String!
+}
+
+type Device @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  user: User!
+  deviceName: String
+  deviceType: String
+  os: String
+  appVersion: String
+  pushToken: String
+  isActive: Boolean!
+  lastSeenAt: String
+  createdAt: String!
+
+  sessions: [Session!]!
+}
+
+type Session {
+  id: ID!
+  userId: ID!
+  user: User!
+  deviceId: ID
+  device: Device
+  tokenHash: String!
+  ipAddress: String
+  startedAt: String!
+  expiresAt: String!
+  revoked: Boolean!
+}

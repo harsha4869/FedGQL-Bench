@@ -1,0 +1,25 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type Query {
+  notifications(userId: ID!, unreadOnly: Boolean = false, limit: Int = 20): [Notification!]!
+  notification(id: ID!): Notification
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  notifications: [Notification!]!
+}
+
+type Notification {
+  id: ID!
+  userId: ID!
+  user: User!
+  type: String!
+  title: String!
+  body: String
+  deepLink: String
+  isRead: Boolean!
+  sentAt: String!
+  readAt: String
+}

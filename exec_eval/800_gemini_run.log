@@ -1,0 +1,5 @@
+run                                                 n  match%  match  differ
+gemini-3.7-flash__cot                             800   86.1%    689     111
+gemini-3.7-flash__few_shot                        800   85.9%    687     113
+gemini-3.7-flash__react                           800   84.1%    673     127
+gemini-3.7-flash__zero_shot                       800   85.2%    682     118

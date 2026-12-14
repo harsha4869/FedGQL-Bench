@@ -1,0 +1,74 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar JSON
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum ReturnType      { F1040 F1040_SR F1065 F1120 F1120_S F990 }
+enum TaxFilingStatus { SINGLE MARRIED_JOINT MARRIED_SEPARATE HEAD_OF_HOUSEHOLD WIDOW }
+enum TaxReturnStatus { IN_PROGRESS REVIEW FILED ACCEPTED REJECTED AMENDED }
+enum AuditAction     { CREATE UPDATE DELETE VIEW EXPORT LOGIN LOGOUT }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company @key(fields: "id", resolvable: false) { id: ID! }
+type User    @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Types ───────────────────────────────────────────────────
+
+type TaxReturn @key(fields: "id") {
+  id: ID!
+  user: User
+  company: Company
+  taxYear: Int!
+  returnType: ReturnType!
+  filingStatus: TaxFilingStatus
+  grossIncome: Decimal
+  adjustedGrossIncome: Decimal
+  taxableIncome: Decimal
+  totalTax: Decimal
+  refundAmount: Decimal
+  amountOwed: Decimal
+  status: TaxReturnStatus!
+  eFiledAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type AuditLogEntry {
+  id: ID!
+  company: Company!
+  user: User
+  entityType: String!
+  entityId: ID
+  action: AuditAction!
+  changes: JSON
+  ipAddress: String
+  userAgent: String
+  sessionId: ID
+  createdAt: DateTime!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  taxReturn(id: ID!): TaxReturn
+  taxReturns(
+    userId: ID
+    companyId: ID
+    taxYear: Int
+    status: TaxReturnStatus
+  ): [TaxReturn!]!
+  auditLog(
+    companyId: ID!
+    entityType: String
+    entityId: ID
+    action: AuditAction
+    userId: ID
+    startDate: DateTime
+    endDate: DateTime
+    limit: Int = 50
+    offset: Int = 0
+  ): [AuditLogEntry!]!
+}

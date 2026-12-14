@@ -1,0 +1,50 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires"])
+
+type User @key(fields: "id") { id: ID! }
+type Property @key(fields: "id", resolvable: false) { id: ID! }
+type Listing @key(fields: "id") {
+  id: ID!
+  price: Float! @external
+}
+
+type MortgageRate @key(fields: "id") {
+  id: ID!
+  rateDate: String!
+  loanType: LoanType!
+  avgRate: Float!
+  avgPoints: Float
+  source: String
+}
+
+type MortgageCalculation @key(fields: "id") {
+  id: ID!
+  user: User!
+  property: Property
+  homePrice: Float!
+  downPayment: Float!
+  loanTermYears: Int!
+  interestRate: Float!
+  monthlyPayment: Float
+  monthlyTax: Float
+  monthlyInsurance: Float
+  monthlyHoa: Float
+  calculatedAt: String!
+  createdAt: String!
+}
+
+enum LoanType { THIRTY_YEAR_FIXED FIFTEEN_YEAR_FIXED FIVE_ONE_ARM SEVEN_ONE_ARM FHA VA JUMBO }
+
+extend type User {
+  mortgageCalculations: [MortgageCalculation!]!
+}
+
+extend type Listing {
+  estimatedMonthlyPayment: Float @requires(fields: "price")
+}
+
+type Query {
+  currentMortgageRates: [MortgageRate!]!
+  currentRate(loanType: LoanType!): MortgageRate
+  rateHistory(loanType: LoanType!, startDate: String!, endDate: String!): [MortgageRate!]!
+  mortgageCalculation(id: ID!): MortgageCalculation
+}

@@ -1,0 +1,34 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Product @key(fields: "productId", resolvable: false) {
+  productId: ID!
+}
+
+type Category @key(fields: "categoryId", resolvable: false) {
+  categoryId: ID!
+}
+
+type Promotion @key(fields: "promotionId") {
+  promotionId: ID!
+  name: String!
+  description: String
+  discountType: String!
+  discountValue: Float!
+  minOrderValue: Float!
+  maxDiscount: Float
+  couponCode: String
+  usageLimit: Int
+  usedCount: Int!
+  startDate: String!
+  endDate: String!
+  isActive: Boolean!
+  createdAt: String!
+  applicableProducts: [Product!]!
+  applicableCategories: [Category!]!
+}
+
+type Query {
+  promotion(promotionId: ID!): Promotion
+  promotionByCode(couponCode: String!): Promotion
+  promotions(isActive: Boolean): [Promotion!]!
+}

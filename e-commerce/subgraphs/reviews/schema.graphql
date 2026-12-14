@@ -1,0 +1,41 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Product @key(fields: "productId", resolvable: false) {
+  productId: ID!
+}
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type Order @key(fields: "orderId", resolvable: false) {
+  orderId: ID!
+}
+
+type Review @key(fields: "reviewId") {
+  reviewId: ID!
+  product: Product!
+  customer: Customer!
+  order: Order
+  rating: Int!
+  title: String
+  body: String
+  isVerified: Boolean!
+  helpfulCount: Int!
+  status: String!
+  createdAt: String!
+  images: [ReviewImage!]!
+}
+
+type ReviewImage {
+  reviewImageId: ID!
+  reviewId: ID!
+  imageUrl: String!
+  createdAt: String!
+}
+
+type Query {
+  review(reviewId: ID!): Review
+  reviewsByProduct(productId: ID!, minRating: Int, status: String): [Review!]!
+  reviewsByCustomer(customerId: ID!): [Review!]!
+}

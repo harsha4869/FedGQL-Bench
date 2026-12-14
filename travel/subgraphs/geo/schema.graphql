@@ -1,0 +1,38 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable"])
+
+type Country @key(fields: "id") @key(fields: "countryCode") {
+  id: ID!
+  countryName: String!
+  countryCode: String!
+  currencyCode: String!
+}
+
+type City @key(fields: "id") {
+  id: ID!
+  cityName: String!
+  country: Country!
+  latitude: Float
+  longitude: Float
+  timezone: String
+}
+
+type Airport @key(fields: "id") @key(fields: "airportCode") {
+  id: ID!
+  airportCode: String!
+  airportName: String!
+  city: City!
+}
+
+type Query {
+  country(id: ID!): Country
+  countryByCode(code: String!): Country
+  countries: [Country!]!
+  city(id: ID!): City
+  citiesByCountry(countryId: ID!): [City!]!
+  searchCities(name: String!): [City!]!
+  airport(id: ID!): Airport
+  airportByCode(code: String!): Airport
+  airportsByCity(cityId: ID!): [Airport!]!
+}

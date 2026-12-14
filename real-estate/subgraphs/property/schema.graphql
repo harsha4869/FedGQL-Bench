@@ -1,0 +1,60 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable"])
+
+type Property @key(fields: "id") {
+  id: ID!
+  addressLine1: String!
+  addressLine2: String
+  city: String!
+  state: String!
+  zipCode: String!
+  county: String
+  latitude: Float
+  longitude: Float
+  propertyType: PropertyType!
+  yearBuilt: Int
+  lotSizeSqft: Int
+  livingAreaSqft: Int
+  bedrooms: Int
+  bathrooms: Float
+  garageSpaces: Int
+  stories: Int
+  hasPool: Boolean!
+  hasBasement: Boolean!
+  hasHoa: Boolean!
+  hoaFeeMonthly: Float
+  parcelNumber: String
+  zoning: String
+  photos: [PropertyPhoto!]!
+  primaryPhoto: PropertyPhoto
+  features: [PropertyFeature!]!
+  createdAt: String!
+  updatedAt: String
+  isDeleted: Boolean!
+}
+
+type PropertyPhoto @key(fields: "id") {
+  id: ID!
+  propertyId: ID!
+  photoUrl: String!
+  caption: String
+  displayOrder: Int!
+  isPrimary: Boolean!
+  uploadedAt: String!
+  isDeleted: Boolean!
+}
+
+type PropertyFeature {
+  id: ID!
+  category: FeatureCategory!
+  name: String!
+  value: String
+}
+
+enum PropertyType { SINGLE_FAMILY CONDO TOWNHOUSE MULTI_FAMILY APARTMENT LAND MANUFACTURED COMMERCIAL }
+enum FeatureCategory { INTERIOR EXTERIOR APPLIANCES HEATING_COOLING PARKING COMMUNITY ACCESSIBILITY }
+
+type Query {
+  property(id: ID!): Property
+  searchProperties(city: String, state: String, propertyType: PropertyType, minBedrooms: Int, maxPrice: Float): [Property!]!
+  propertyByParcel(parcelNumber: String!, county: String!, state: String!): Property
+}

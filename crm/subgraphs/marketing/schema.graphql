@@ -1,0 +1,83 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+enum LeadStatus { OPEN WORKING NURTURING QUALIFIED UNQUALIFIED CONVERTED }
+enum LeadRating { HOT WARM COLD }
+enum CampaignStatus { PLANNED ACTIVE COMPLETED ABORTED }
+enum CampaignMemberEntityType { LEAD CONTACT }
+
+type User    @key(fields: "id", resolvable: false) { id: ID! }
+type Contact @key(fields: "id", resolvable: false) { id: ID! }
+
+union CampaignMemberEntity = Lead | Contact
+
+type Lead @key(fields: "id") {
+  id: ID!
+  firstName: String
+  lastName: String!
+  fullName: String
+  company: String!
+  email: String
+  phone: String
+  status: LeadStatus!
+  leadSource: String
+  rating: LeadRating
+  industry: String
+  annualRevenue: Float
+  numberOfEmployees: Int
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  owner: User!
+  ownerId: ID!
+  campaignMemberships: [CampaignMember!]!
+}
+
+type Campaign @key(fields: "id") {
+  id: ID!
+  name: String!
+  type: String
+  status: CampaignStatus!
+  startDate: DateTime
+  endDate: DateTime
+  budgetedCost: Float
+  actualCost: Float
+  expectedRevenue: Float
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  owner: User!
+  ownerId: ID!
+  members: [CampaignMember!]!
+  memberStats: CampaignMemberStats
+  roi: Float
+}
+
+type CampaignMember @key(fields: "id") {
+  id: ID!
+  status: String
+  hasResponded: Boolean!
+  campaign: Campaign!
+  campaignId: ID!
+  entity: CampaignMemberEntity!
+  entityId: ID!
+  entityType: CampaignMemberEntityType!
+}
+
+type CampaignMemberStats { totalMembers: Int! leadCount: Int! contactCount: Int! respondedCount: Int! responseRate: Float! }
+
+extend type Contact @key(fields: "id") {
+  campaignMemberships: [CampaignMember!]!
+}
+
+type LeadConnection     { edges: [LeadEdge!]!     pageInfo: PageInfo! totalCount: Int! }
+type LeadEdge           { node: Lead!             cursor: String! }
+type CampaignConnection { edges: [CampaignEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type CampaignEdge       { node: Campaign!         cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  lead(id: ID!): Lead
+  leads(first: Int, after: String): LeadConnection!
+  campaign(id: ID!): Campaign
+  campaigns(first: Int, after: String): CampaignConnection!
+}

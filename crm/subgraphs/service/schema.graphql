@@ -1,0 +1,49 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+enum CaseStatus { NEW WORKING ESCALATED CLOSED }
+enum CasePriority { LOW MEDIUM HIGH CRITICAL }
+
+type User    @key(fields: "id", resolvable: false) { id: ID! }
+type Account @key(fields: "id", resolvable: false) { id: ID! }
+type Contact @key(fields: "id", resolvable: false) { id: ID! }
+
+type Case @key(fields: "id") {
+  id: ID!
+  subject: String!
+  description: String
+  status: CaseStatus!
+  priority: CasePriority!
+  origin: String
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  account: Account
+  accountId: ID
+  contact: Contact
+  contactId: ID
+  owner: User!
+  ownerId: ID!
+}
+
+extend type Account @key(fields: "id") {
+  cases(first: Int, after: String): CaseConnection!
+  openCaseCount: Int!
+}
+
+extend type Contact @key(fields: "id") {
+  cases(first: Int, after: String): CaseConnection!
+}
+
+extend type User @key(fields: "id") {
+  assignedCases(first: Int, after: String): CaseConnection!
+}
+
+type CaseConnection { edges: [CaseEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type CaseEdge { node: Case! cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  case(id: ID!): Case
+  cases(first: Int, after: String): CaseConnection!
+}

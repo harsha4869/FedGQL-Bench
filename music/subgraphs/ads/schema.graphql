@@ -1,0 +1,85 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires"])
+
+type Query {
+  advertiser(id: ID!): Advertiser
+  advertisers: [Advertiser!]!
+  adCampaign(id: ID!): AdCampaign
+  adGroup(id: ID!): AdGroup
+  ad(id: ID!): Ad
+  adImpressions(userId: ID!, limit: Int = 20): [AdImpression!]!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  adImpressions: [AdImpression!]!
+}
+
+type Device @key(fields: "id") {
+  id: ID!
+  adImpressions: [AdImpression!]!
+}
+
+type Advertiser @key(fields: "id") {
+  id: ID!
+  name: String!
+  industry: String
+  website: String
+  createdAt: String!
+
+  campaigns: [AdCampaign!]!
+}
+
+type AdCampaign @key(fields: "id") {
+  id: ID!
+  advertiserId: ID!
+  advertiser: Advertiser!
+  name: String!
+  budget: Float
+  currency: String!
+  startDate: String!
+  endDate: String!
+  status: String!
+  createdAt: String!
+
+  adGroups: [AdGroup!]!
+}
+
+type AdGroup @key(fields: "id") {
+  id: ID!
+  campaignId: ID!
+  campaign: AdCampaign!
+  name: String!
+  targetCountry: String
+  targetGender: String
+  targetAgeMin: Int
+  targetAgeMax: Int
+  frequencyCapPerDay: Int
+  createdAt: String!
+
+  ads: [Ad!]!
+}
+
+type Ad @key(fields: "id") {
+  id: ID!
+  adGroupId: ID!
+  adGroup: AdGroup!
+  mediaUrl: String!
+  clickUrl: String
+  active: Boolean!
+
+  impressions: [AdImpression!]!
+}
+
+type AdImpression {
+  id: ID!
+  adId: ID!
+  ad: Ad!
+  userId: ID!
+  user: User!
+  shownAt: String!
+  clicked: Boolean!
+  skipped: Boolean!
+  deviceId: ID
+  device: Device
+}

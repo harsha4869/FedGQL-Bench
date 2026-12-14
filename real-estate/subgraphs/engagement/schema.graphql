@@ -1,0 +1,91 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") { id: ID! }
+type Agent @key(fields: "id") { id: ID! }
+type Property @key(fields: "id") { id: ID! }
+type Listing @key(fields: "id") { id: ID! }
+type Transaction @key(fields: "id", resolvable: false) { id: ID! }
+
+type SavedHome @key(fields: "id") {
+  id: ID!
+  user: User!
+  property: Property!
+  notes: String
+  savedAt: String!
+}
+
+type SavedSearch @key(fields: "id") {
+  id: ID!
+  user: User!
+  searchName: String
+  filtersJson: String!
+  alertFrequency: AlertFrequency!
+  isActive: Boolean!
+  createdAt: String!
+}
+
+type PropertyView @key(fields: "id") {
+  id: ID!
+  user: User
+  property: Property!
+  viewedAt: String!
+  source: ViewSource!
+  sessionId: String
+}
+
+type ContactRequest @key(fields: "id") {
+  id: ID!
+  listing: Listing!
+  user: User!
+  agent: Agent
+  message: String
+  requestType: ContactRequestType!
+  preferredDate: String
+  preferredTime: String
+  status: ContactRequestStatus!
+  createdAt: String!
+  isDeleted: Boolean!
+}
+
+type AgentReview @key(fields: "id") {
+  id: ID!
+  agent: Agent!
+  reviewer: User!
+  transaction: Transaction
+  listing: Listing
+  rating: Int!
+  reviewText: String
+  transactionType: ReviewTransactionType!
+  createdAt: String!
+}
+
+enum ViewSource { SEARCH MAP DIRECT EMAIL AD RECOMMENDATION }
+enum ContactRequestType { TOUR INFO OFFER GENERAL }
+enum ContactRequestStatus { NEW READ RESPONDED CLOSED }
+enum AlertFrequency { INSTANT DAILY WEEKLY NONE }
+enum ReviewTransactionType { BOUGHT SOLD RENTED }
+
+extend type User {
+  savedHomes: [SavedHome!]!
+  savedSearches: [SavedSearch!]!
+  recentlyViewed: [PropertyView!]!
+  contactRequests: [ContactRequest!]!
+}
+
+extend type Agent {
+  reviews: [AgentReview!]!
+}
+
+extend type Property {
+  totalViews: Int!
+  saveCount: Int!
+}
+
+extend type Listing {
+  contactRequests: [ContactRequest!]!
+}
+
+type Query {
+  isSaved(userId: ID!, propertyId: ID!): Boolean!
+  agentReview(id: ID!): AgentReview
+}

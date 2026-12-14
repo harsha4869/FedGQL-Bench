@@ -1,0 +1,40 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") {
+  id: ID!
+  loyalty: LoyaltyProgram
+}
+
+type Booking @key(fields: "id", resolvable: false) { id: ID! }
+
+enum LoyaltyTier { BLUE  SILVER  GOLD  PLATINUM }
+enum LoyaltyTransactionType { EARNED  REDEEMED  EXPIRED  ADJUSTMENT }
+
+type LoyaltyProgram @key(fields: "id") {
+  id: ID!
+  user: User!
+  tier: LoyaltyTier!
+  totalPoints: Int!
+  availablePoints: Int!
+  tierExpiry: String
+  joinedAt: String!
+  updatedAt: String!
+  transactions(limit: Int, offset: Int): [LoyaltyTransaction!]!
+}
+
+type LoyaltyTransaction {
+  id: ID!
+  loyaltyProgram: LoyaltyProgram!
+  booking: Booking
+  points: Int!
+  transactionType: LoyaltyTransactionType!
+  description: String
+  createdAt: String!
+}
+
+type Query {
+  loyaltyProgram(id: ID!): LoyaltyProgram
+  loyaltyByUser(userId: ID!): LoyaltyProgram
+}

@@ -1,0 +1,26 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type Query {
+  artistEvents(artistId: ID!, upcomingOnly: Boolean = true): [ArtistEvent!]!
+  artistEvent(id: ID!): ArtistEvent
+  eventsByCity(city: String!, country: String): [ArtistEvent!]!
+}
+
+type Artist @key(fields: "id") {
+  id: ID!
+  events: [ArtistEvent!]!
+}
+
+type ArtistEvent {
+  id: ID!
+  artistId: ID!
+  artist: Artist!
+  title: String!
+  venue: String!
+  city: String!
+  country: String!
+  eventDate: String!
+  ticketUrl: String
+  createdAt: String!
+}

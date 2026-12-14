@@ -1,0 +1,66 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+enum AccountType { PROSPECT CUSTOMER_DIRECT CUSTOMER_CHANNEL CHANNEL_PARTNER_RESELLER INVESTOR COMPETITOR PARTNER ANALYST PRESS OTHER }
+enum AccountRating { HOT WARM COLD }
+
+type User @key(fields: "id", resolvable: false) { id: ID! }
+
+type Account @key(fields: "id") {
+  id: ID!
+  name: String!
+  type: AccountType
+  rating: AccountRating
+  industry: String
+  annualRevenue: Float
+  numberOfEmployees: Int
+  phone: String
+  website: String
+  billingCity: String
+  billingState: String
+  billingCountry: String
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  owner: User!
+  ownerId: ID!
+  parent: Account
+  parentId: ID
+  childAccounts: [Account!]!
+  accountHierarchy: [Account!]!
+  contacts(first: Int, after: String): ContactConnection!
+}
+
+type Contact @key(fields: "id") {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  fullName: String!
+  email: String!
+  phone: String
+  mobilePhone: String
+  title: String
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  account: Account!
+  accountId: ID!
+  owner: User!
+  ownerId: ID!
+  reportsTo: Contact
+  reportsToId: ID
+  directReports: [Contact!]!
+  reportingChain: [Contact!]!
+}
+
+type AccountConnection { edges: [AccountEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type AccountEdge { node: Account! cursor: String! }
+type ContactConnection { edges: [ContactEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type ContactEdge { node: Contact! cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  account(id: ID!): Account
+  accounts(first: Int, after: String): AccountConnection!
+  contact(id: ID!): Contact
+  contacts(first: Int, after: String): ContactConnection!
+}

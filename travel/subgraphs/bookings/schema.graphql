@@ -1,0 +1,102 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0",
+        import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") {
+  id: ID!
+  bookings(status: BookingStatus, type: BookingType, limit: Int, offset: Int): [Booking!]!
+}
+
+type FlightInstance @key(fields: "id", resolvable: false) { id: ID! }
+type Hotel @key(fields: "id", resolvable: false) { id: ID! }
+type RoomType @key(fields: "id", resolvable: false) { id: ID! }
+type RentalCar @key(fields: "id", resolvable: false) { id: ID! }
+type RentalLocation @key(fields: "id", resolvable: false) { id: ID! }
+type Activity @key(fields: "id", resolvable: false) { id: ID! }
+type Coupon @key(fields: "id", resolvable: false) { id: ID! }
+
+enum BookingType { FLIGHT  HOTEL  CAR  ACTIVITY  PACKAGE }
+enum BookingStatus { PENDING  CONFIRMED  CANCELLED  COMPLETED  REFUNDED }
+enum CabinClass { ECONOMY  BUSINESS  FIRST }
+enum LegType { OUTBOUND  RETURN }
+enum Gender { MALE  FEMALE  OTHER }
+
+type Booking @key(fields: "id") {
+  id: ID!
+  user: User!
+  bookingType: BookingType!
+  bookingStatus: BookingStatus!
+  totalAmount: Float!
+  currency: String!
+  numTravelers: Int!
+  specialRequests: String
+  bookedAt: String!
+  cancelledAt: String
+  createdAt: String!
+  updatedAt: String!
+  flights: [BookingFlight!]!
+  hotelStay: BookingHotel
+  carRental: BookingCar
+  activityBooking: BookingActivity
+  travelers: [BookingTraveler!]!
+  appliedCoupons: [BookingCoupon!]!
+}
+
+type BookingFlight {
+  id: ID!
+  flightInstance: FlightInstance!
+  cabinClass: CabinClass!
+  seatNumber: String
+  legType: LegType!
+}
+
+type BookingHotel {
+  id: ID!
+  hotel: Hotel!
+  roomType: RoomType!
+  checkInDate: String!
+  checkOutDate: String!
+  numRooms: Int!
+  numGuests: Int!
+  pricePerNight: Float!
+}
+
+type BookingCar {
+  id: ID!
+  car: RentalCar!
+  pickupLocation: RentalLocation!
+  dropoffLocation: RentalLocation!
+  pickupDatetime: String!
+  dropoffDatetime: String!
+  insuranceOpted: Boolean!
+  pricePerDay: Float!
+}
+
+type BookingActivity {
+  id: ID!
+  activity: Activity!
+  activityDate: String!
+  numParticipants: Int!
+  timeSlot: String
+  pricePerPerson: Float!
+}
+
+type BookingTraveler {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  dateOfBirth: String
+  gender: Gender
+  passportNumber: String
+  isPrimary: Boolean!
+}
+
+type BookingCoupon {
+  coupon: Coupon!
+  discountAmount: Float!
+}
+
+type Query {
+  booking(id: ID!): Booking
+  bookingsByUser(userId: ID!, status: BookingStatus, type: BookingType, limit: Int, offset: Int): [Booking!]!
+}

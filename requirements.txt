@@ -1,0 +1,4 @@
+vllm>=0.6.0
+graphql-core>=3.2
+huggingface_hub[cli]
+tqdm

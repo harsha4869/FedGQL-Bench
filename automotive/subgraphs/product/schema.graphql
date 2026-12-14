@@ -1,0 +1,107 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum BodyType {
+  SEDAN
+  WAGON
+  SUV
+  CROSSOVER
+  COUPE
+  MPV
+}
+
+enum Drivetrain {
+  FWD
+  AWD
+  RWD
+}
+
+enum PowertrainType {
+  ICE
+  MILD_HYBRID
+  PLUG_IN_HYBRID
+  BATTERY_ELECTRIC
+}
+
+enum FeatureCategory {
+  SAFETY
+  COMFORT
+  TECHNOLOGY
+  EXTERIOR
+  INTERIOR
+  PERFORMANCE
+  AUDIO
+  LIGHTING
+  CLIMATE
+  DRIVER_ASSIST
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type Platform @key(fields: "platformId") {
+  platformId: ID!
+  code: String!
+  name: String!
+  generation: String
+  description: String
+}
+
+type Model @key(fields: "modelId") {
+  modelId: ID!
+  platform: Platform
+  name: String!
+  series: String!
+  bodyType: BodyType!
+  modelYear: Int!
+  drivetrain: Drivetrain!
+  powertrainType: PowertrainType!
+  baseMsrp: Float!
+  isActive: Boolean!
+  trims: [Trim!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Trim @key(fields: "trimId") {
+  trimId: ID!
+  model: Model!
+  trimName: String!
+  engineCode: String
+  horsepower: Int
+  torqueNm: Int
+  weightKg: Int
+  rangeKm: Int
+  co2GKm: Float
+  batteryKwh: Float
+  priceAdjustment: Float!
+  features: [TrimFeature!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Feature @key(fields: "featureId") {
+  featureId: ID!
+  name: String!
+  category: FeatureCategory!
+  retailPrice: Float!
+  description: String
+}
+
+type TrimFeature {
+  trim: Trim!
+  feature: Feature!
+  isStandard: Boolean!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  platform(platformId: ID!): Platform
+  platforms: [Platform!]!
+  model(modelId: ID!): Model
+  models(bodyType: BodyType, powertrainType: PowertrainType, modelYear: Int, isActive: Boolean): [Model!]!
+  trim(trimId: ID!): Trim
+  feature(featureId: ID!): Feature
+  features(category: FeatureCategory): [Feature!]!
+}

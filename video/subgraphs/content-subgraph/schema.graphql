@@ -1,0 +1,205 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ══════════════════════════════════════════════════════════════
+#  CONTENT SUBGRAPH — Owns Content, Season, Episode, Genre,
+#  Person, VideoFile, AudioTrack, Subtitle, ContentAvailability
+#
+#  DB Tables: content, seasons, episodes, genres, content_genres,
+#             cast_crew, content_cast, video_files, audio_tracks,
+#             subtitles, content_availability
+# ══════════════════════════════════════════════════════════════
+
+type Query {
+  """Get a single content item by ID"""
+  content(id: ID!): Content
+
+  """Search content by title (full-text)"""
+  search(query: String!, region: String!, limit: Int = 20): [Content!]!
+
+  """Get trending content in a region"""
+  trending(region: String!, limit: Int = 10): [Content!]!
+
+  """Get newly released content in a region"""
+  newReleases(region: String!, limit: Int = 10): [Content!]!
+
+  """Browse content by genre"""
+  contentByGenre(genreId: ID!, region: String!, limit: Int = 20): [Content!]!
+
+  """Get all genres"""
+  genres: [Genre!]!
+
+  """Get a person by ID"""
+  person(id: ID!): Person
+
+  """Get video files for playback (adaptive bitrate)"""
+  videoFiles(contentId: ID!, episodeId: ID): [VideoFile!]!
+
+  """Get audio tracks for a content/episode"""
+  audioTracks(contentId: ID!, episodeId: ID): [AudioTrack!]!
+
+  """Get subtitles for a content/episode"""
+  subtitles(contentId: ID!, episodeId: ID): [Subtitle!]!
+}
+
+# ── Entity Types ──
+
+type Content @key(fields: "id") {
+  id: ID!
+  title: String!
+  description: String
+  type: ContentType!
+  releaseYear: Int
+  durationMins: Int              # null for series
+  avgRating: Float
+  thumbnailUrl: String
+  trailerUrl: String
+  maturityRating: MaturityLevel!
+  createdAt: DateTime!
+
+  """Genres this content belongs to"""
+  genres: [Genre!]!
+
+  """Cast and crew members"""
+  cast(limit: Int = 20): [CastMember!]!
+
+  """Seasons (empty array for movies)"""
+  seasons: [Season!]!
+
+  """Total number of episodes (0 for movies)"""
+  totalEpisodes: Int!
+
+  """Check availability in a specific region"""
+  availability(region: String!): ContentAvailability
+
+  """All regions where this content is available"""
+  allAvailability: [ContentAvailability!]!
+
+  """Similar content recommendations"""
+  similar(limit: Int = 10): [Content!]!
+}
+
+type Season {
+  id: ID!
+  content: Content!
+  seasonNumber: Int!
+  title: String
+
+  """Episodes in this season, ordered by episode number"""
+  episodes: [Episode!]!
+
+  """Total episodes in this season"""
+  episodeCount: Int!
+}
+
+type Episode @key(fields: "id") {
+  id: ID!
+  content: Content!
+  season: Season!
+  seasonNumber: Int!           # denormalized for convenience
+  episodeNumber: Int!
+  title: String!
+  description: String
+  durationMins: Int!
+  thumbnailUrl: String
+
+  """Video files for this specific episode"""
+  videoFiles: [VideoFile!]!
+
+  """Audio tracks for this specific episode"""
+  audioTracks: [AudioTrack!]!
+
+  """Subtitles for this specific episode"""
+  subtitles: [Subtitle!]!
+
+  """Next episode in sequence (null if last)"""
+  nextEpisode: Episode
+}
+
+type Genre {
+  id: ID!
+  name: String!
+
+  """Content in this genre"""
+  content(limit: Int = 20): [Content!]!
+}
+
+type Person @key(fields: "id") {
+  id: ID!
+  name: String!
+  photoUrl: String
+  bio: String
+
+  """All content this person has appeared in"""
+  filmography: [CastMember!]!
+}
+
+# ── Value Types ──
+
+type CastMember {
+  person: Person!
+  content: Content!
+  roleName: String             # character name for actors
+  roleType: RoleType!
+}
+
+type VideoFile {
+  id: ID!
+  resolution: Resolution!
+  codec: String!
+  bitrateMbps: Float!
+  fileUrl: String!
+  cdnRegion: String
+}
+
+type AudioTrack {
+  id: ID!
+  language: String!
+  codec: String!
+}
+
+type Subtitle {
+  id: ID!
+  language: String!
+  fileUrl: String!
+}
+
+type ContentAvailability {
+  content: Content!
+  regionCode: String!
+  availableFrom: DateTime!
+  availableUntil: DateTime     # null = indefinitely available
+}
+
+# ── Enums ──
+
+enum ContentType {
+  MOVIE
+  SERIES
+}
+
+enum RoleType {
+  ACTOR
+  DIRECTOR
+  WRITER
+  PRODUCER
+}
+
+enum Resolution {
+  SD          # 480p
+  HD          # 720p
+  FULL_HD     # 1080p
+  UHD_4K      # 2160p
+}
+
+enum MaturityLevel {
+  G
+  PG
+  PG13
+  R
+  NC17
+}
+
+# ── Scalars ──
+
+scalar DateTime

@@ -1,0 +1,118 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum CommitFileStatus { ADDED REMOVED MODIFIED RENAMED COPIED }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Team @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Branch @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  name: String!
+  commitSha: String!
+  isProtected: Boolean
+  createdAt: String!
+  updatedAt: String!
+
+  protectionRules: BranchProtectionRules
+}
+
+type Commit @key(fields: "id") {
+  id: ID!
+  sha: String!
+  message: String!
+  author: User
+  committer: User
+  authorName: String
+  authorEmail: String
+  authorDate: String!
+  committerName: String
+  committerEmail: String
+  committerDate: String!
+  treeSha: String!
+  parentCount: Int
+  additions: Int
+  deletions: Int
+  totalChanges: Int
+  createdAt: String!
+
+  parents: [Commit!]!
+  files: [CommitFile!]!
+}
+
+type Tag @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  name: String!
+  commitSha: String!
+  message: String
+  tagger: User
+  createdAt: String!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type BranchProtectionRules {
+  id: ID!
+  requiredApprovingReviewCount: Int
+  dismissStaleReviews: Boolean
+  requireCodeOwnerReviews: Boolean
+  requireLastPushApproval: Boolean
+  requireStatusChecks: Boolean
+  requireBranchesUpToDate: Boolean
+  requiredStatusChecks: [String!]
+  restrictPushes: Boolean
+  allowForcePushes: Boolean
+  allowDeletions: Boolean
+  requireSignedCommits: Boolean
+  requireLinearHistory: Boolean
+  enforceAdmins: Boolean
+  lockBranch: Boolean
+  allowForkSyncing: Boolean
+  createdAt: String!
+  updatedAt: String!
+}
+
+type CommitFile {
+  id: ID!
+  filename: String!
+  status: CommitFileStatus!
+  additions: Int
+  deletions: Int
+  changes: Int
+  patch: String
+  previousFilename: String
+}
+
+type Codeowner {
+  id: ID!
+  repository: Repository!
+  pathPattern: String!
+  ownerUser: User
+  ownerTeam: Team
+  priority: Int
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  branch(id: ID!): Branch
+  branches(repoId: ID!): [Branch!]!
+  commit(id: ID!): Commit
+  commitBySha(sha: String!): Commit
+  repoCommits(repoId: ID!, limit: Int = 20): [Commit!]!
+  tag(id: ID!): Tag
+  tags(repoId: ID!): [Tag!]!
+  codeowners(repoId: ID!): [Codeowner!]!
+}

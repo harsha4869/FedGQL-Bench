@@ -1,0 +1,55 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum WatchNotificationLevel { ALL PARTICIPATING IGNORE CUSTOM }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type Star {
+  id: ID!
+  user: User!
+  repository: Repository!
+  createdAt: String!
+}
+
+type Watch {
+  id: ID!
+  user: User!
+  repository: Repository!
+  notificationLevel: WatchNotificationLevel
+  createdAt: String!
+}
+
+type Fork {
+  id: ID!
+  sourceRepo: Repository!
+  forkRepo: Repository!
+  createdAt: String!
+}
+
+type Contribution {
+  id: ID!
+  user: User!
+  repository: Repository!
+  contributionDate: String!
+  commitCount: Int
+  issueCount: Int
+  prCount: Int
+  reviewCount: Int
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  stargazers(repoId: ID!, limit: Int = 20): [Star!]!
+  watchers(repoId: ID!, limit: Int = 20): [Watch!]!
+  forks(repoId: ID!, limit: Int = 20): [Fork!]!
+  userContributions(userId: ID!, limit: Int = 30): [Contribution!]!
+}

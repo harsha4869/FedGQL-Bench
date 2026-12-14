@@ -1,0 +1,52 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Order @key(fields: "orderId", resolvable: false) {
+  orderId: ID!
+}
+
+type OrderItem @key(fields: "orderItemId", resolvable: false) {
+  orderItemId: ID!
+}
+
+type Warehouse @key(fields: "warehouseId", resolvable: false) {
+  warehouseId: ID!
+}
+
+type ShippingMethod @key(fields: "methodId") {
+  methodId: ID!
+  name: String!
+  description: String
+  baseCost: Float!
+  estimatedDays: String
+  isActive: Boolean!
+}
+
+type Shipment @key(fields: "shipmentId") {
+  shipmentId: ID!
+  order: Order!
+  warehouse: Warehouse
+  method: ShippingMethod
+  trackingNumber: String
+  carrier: String
+  status: String!
+  shippedAt: String
+  estimatedDelivery: String
+  deliveredAt: String
+  createdAt: String!
+  updatedAt: String!
+  items: [ShipmentItem!]!
+}
+
+type ShipmentItem {
+  shipmentItemId: ID!
+  shipmentId: ID!
+  orderItem: OrderItem!
+  quantity: Int!
+}
+
+type Query {
+  shipment(shipmentId: ID!): Shipment
+  shipmentsByOrder(orderId: ID!): [Shipment!]!
+  shipmentByTracking(trackingNumber: String!): Shipment
+  shippingMethods(isActive: Boolean): [ShippingMethod!]!
+}

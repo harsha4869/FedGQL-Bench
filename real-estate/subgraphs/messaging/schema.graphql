@@ -1,0 +1,62 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") { id: ID! }
+type Listing @key(fields: "id") { id: ID! }
+
+type Conversation @key(fields: "id") {
+  id: ID!
+  listing: Listing
+  subject: String
+  participants: [ConversationParticipant!]!
+  messages: [Message!]!
+  lastMessage: Message
+  createdAt: String!
+  isDeleted: Boolean!
+}
+
+type ConversationParticipant {
+  user: User!
+  joinedAt: String!
+  lastReadAt: String
+  isDeleted: Boolean!
+}
+
+type Message @key(fields: "id") {
+  id: ID!
+  conversation: Conversation!
+  sender: User!
+  body: String!
+  isRead: Boolean!
+  sentAt: String!
+  isDeleted: Boolean!
+}
+
+type Notification @key(fields: "id") {
+  id: ID!
+  user: User!
+  type: NotificationType!
+  title: String!
+  body: String
+  referenceType: String
+  referenceId: ID
+  isRead: Boolean!
+  createdAt: String!
+}
+
+enum NotificationType { PRICE_DROP NEW_LISTING STATUS_CHANGE OPEN_HOUSE OFFER_UPDATE MESSAGE SYSTEM }
+
+extend type User {
+  conversations: [Conversation!]!
+  unreadNotificationCount: Int!
+  notifications(unreadOnly: Boolean, type: NotificationType): [Notification!]!
+}
+
+extend type Listing {
+  conversations: [Conversation!]!
+}
+
+type Query {
+  conversation(id: ID!): Conversation
+  message(id: ID!): Message
+  notification(id: ID!): Notification
+}

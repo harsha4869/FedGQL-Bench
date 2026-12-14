@@ -1,0 +1,32 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+type User @key(fields: "id") {
+  id: ID!
+  username: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+  fullName: String!
+  isActive: Boolean!
+  profileId: String!
+  department: String
+  title: String
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  manager: User
+  managerId: ID
+  directReports: [User!]!
+  managementChain: [User!]!
+}
+
+type UserConnection { edges: [UserEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type UserEdge { node: User! cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  user(id: ID!): User
+  users(first: Int, after: String): UserConnection!
+  orgChart(rootUserId: ID!): User
+}

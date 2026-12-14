@@ -1,0 +1,164 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  advertiser(advertiserId: ID!): Advertiser
+  adCampaign(campaignId: ID!): AdCampaign
+  adCreative(creativeId: ID!): AdCreative
+  adPlacement(placementId: ID!): AdPlacement
+  advertiserInvoice(invoiceId: ID!): AdvertiserInvoice
+}
+
+type Advertiser @key(fields: "advertiserId") {
+  advertiserId: ID!
+  companyName: String!
+  industry: String
+  contactEmail: String
+  accountManager: Staff
+  accountManagerId: ID
+  isActive: Boolean!
+  deletedAt: DateTime
+  createdAt: DateTime!
+  campaigns: [AdCampaign!]!
+  invoices: [AdvertiserInvoice!]!
+}
+
+type AdCampaign @key(fields: "campaignId") {
+  campaignId: ID!
+  advertiser: Advertiser!
+  advertiserId: ID!
+  name: String!
+  campaignType: CampaignType!
+  budgetCents: BigInt!
+  spentCents: BigInt!
+  startDate: Date!
+  endDate: Date!
+  targetingRules: String
+  status: CampaignStatus!
+  createdAt: DateTime!
+  creatives: [AdCreative!]!
+  placements: [AdPlacement!]!
+  invoiceLineItems: [InvoiceLineItem!]!
+}
+
+enum CampaignType {
+  DISPLAY
+  NATIVE
+  SPONSORED_CONTENT
+  PODCAST_READ
+  NEWSLETTER
+  VIDEO
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELED
+}
+
+type AdCreative @key(fields: "creativeId") {
+  creativeId: ID!
+  campaign: AdCampaign!
+  campaignId: ID!
+  variantName: String!
+  assetType: CreativeType!
+  assetUrl: String!
+  clickThroughUrl: String
+  headline: String
+  bodyCopy: String
+  width: Int
+  height: Int
+  isActive: Boolean!
+  createdAt: DateTime!
+  placements: [AdPlacement!]!
+}
+
+enum CreativeType {
+  IMAGE
+  VIDEO
+  HTML5
+  NATIVE_COPY
+}
+
+type AdPlacement @key(fields: "placementId") {
+  placementId: ID!
+  campaign: AdCampaign!
+  campaignId: ID!
+  creative: AdCreative
+  creativeId: ID
+  placementSlot: PlacementSlot!
+  impressionCount: BigInt!
+  clickCount: BigInt!
+  viewabilityRate: Float
+  cpmCents: Int
+  cpcCents: Int
+  createdAt: DateTime!
+}
+
+enum PlacementSlot {
+  TOP_BANNER
+  MID_ARTICLE
+  SIDEBAR
+  NEWSLETTER
+  INTERSTITIAL
+  NATIVE_FEED
+  VIDEO_PREROLL
+  PODCAST_MIDROLL
+}
+
+type AdvertiserInvoice @key(fields: "invoiceId") {
+  invoiceId: ID!
+  advertiser: Advertiser!
+  advertiserId: ID!
+  invoiceNumber: String!
+  billingPeriodStart: Date!
+  billingPeriodEnd: Date!
+  subtotalCents: BigInt!
+  taxCents: BigInt!
+  totalCents: BigInt!
+  currency: Currency!
+  currencyCode: String!
+  status: InvoiceStatus!
+  dueDate: Date!
+  paidAt: DateTime
+  createdAt: DateTime!
+  lineItems: [InvoiceLineItem!]!
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  VOID
+}
+
+type InvoiceLineItem @key(fields: "lineItemId") {
+  lineItemId: ID!
+  invoice: AdvertiserInvoice!
+  invoiceId: ID!
+  campaign: AdCampaign!
+  campaignId: ID!
+  description: String!
+  quantity: BigInt!
+  unitPriceCents: Int!
+  totalCents: BigInt!
+  createdAt: DateTime!
+}
+
+# Entity stubs
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}
+
+type Currency @key(fields: "currencyCode") {
+  currencyCode: String!
+}
+
+scalar BigInt

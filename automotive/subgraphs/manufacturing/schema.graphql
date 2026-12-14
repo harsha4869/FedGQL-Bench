@@ -1,0 +1,59 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Stubs (owned by product subgraph) ─────────────────────
+
+type Model @key(fields: "modelId", resolvable: false) {
+  modelId: ID!
+}
+
+type Trim @key(fields: "trimId", resolvable: false) {
+  trimId: ID!
+}
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum VehicleStatus {
+  IN_PRODUCTION
+  QUALITY_HOLD
+  IN_TRANSIT
+  AT_DEALER
+  SOLD
+  PRE_OWNED
+  SCRAPPED
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type Plant @key(fields: "plantId") {
+  plantId: ID!
+  name: String!
+  city: String!
+  country: String!
+  annualCapacity: Int
+  openedDate: String
+  isOperational: Boolean!
+}
+
+type Vehicle @key(fields: "vehicleId") {
+  vehicleId: ID!
+  vin: String!
+  model: Model!
+  trim: Trim!
+  plant: Plant
+  exteriorColor: String!
+  interiorColor: String!
+  manufactureDate: String
+  status: VehicleStatus!
+  createdAt: String!
+  updatedAt: String!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  vehicle(vehicleId: ID!): Vehicle
+  vehicleByVin(vin: String!): Vehicle
+  vehicles(status: VehicleStatus, modelId: ID, limit: Int = 20): [Vehicle!]!
+  plant(plantId: ID!): Plant
+  plants(country: String): [Plant!]!
+}

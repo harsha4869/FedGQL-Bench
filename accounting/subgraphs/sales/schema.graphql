@@ -1,0 +1,140 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar Date
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum PaymentTerms   { DUE_ON_RECEIPT NET_15 NET_30 NET_60 NET_90 }
+enum InvoiceStatus  { DRAFT SENT PARTIAL PAID VOID }
+enum ProductType    { INVENTORY NON_INVENTORY SERVICE BUNDLE }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company      @key(fields: "id", resolvable: false) { id: ID! }
+type Account      @key(fields: "id", resolvable: false) { id: ID! }
+type Employee     @key(fields: "id", resolvable: false) { id: ID! }
+type JournalEntry @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Entities ────────────────────────────────────────────────
+
+type Customer @key(fields: "id") {
+  id: ID!
+  company: Company!
+  displayName: String!
+  email: String
+  phone: String
+  billingAddress: String
+  shippingAddress: String
+  taxExempt: Boolean!
+  taxExemptReason: String
+  paymentTerms: PaymentTerms!
+  currencyCode: String!
+  isActive: Boolean!
+  invoices: [Invoice!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Invoice @key(fields: "id") {
+  id: ID!
+  company: Company!
+  customer: Customer!
+  invoiceNumber: String!
+  invoiceDate: Date!
+  dueDate: Date!
+  status: InvoiceStatus!
+  subtotal: Decimal!
+  taxAmount: Decimal!
+  totalAmount: Decimal!
+  balanceDue: Decimal!
+  notes: String
+  salesRep: Employee
+  journalEntry: JournalEntry
+  lines: [InvoiceLine!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Product @key(fields: "id") {
+  id: ID!
+  company: Company!
+  name: String!
+  sku: String
+  type: ProductType!
+  description: String
+  unitPrice: Decimal
+  cost: Decimal
+  incomeAccount: Account
+  expenseAccount: Account
+  assetAccount: Account
+  qtyOnHand: Float
+  reorderPoint: Float
+  isTaxable: Boolean!
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type TaxRate @key(fields: "id") {
+  id: ID!
+  company: Company!
+  name: String!
+  rate: Float!
+  taxAgency: String
+  isCompound: Boolean!
+  isActive: Boolean!
+  effectiveDate: Date!
+  endDate: Date
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type InvoiceLine {
+  id: ID!
+  invoice: Invoice!
+  product: Product
+  description: String!
+  quantity: Float!
+  unitPrice: Decimal!
+  discountPct: Float!
+  taxRate: TaxRate
+  lineTotal: Decimal!
+  sortOrder: Int!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  customer(id: ID!): Customer
+  customers(companyId: ID!, activeOnly: Boolean = true): [Customer!]!
+  invoice(id: ID!): Invoice
+  invoices(
+    companyId: ID!
+    status: InvoiceStatus
+    customerId: ID
+    startDate: Date
+    endDate: Date
+    limit: Int = 50
+    offset: Int = 0
+  ): [Invoice!]!
+  product(id: ID!): Product
+  products(companyId: ID!, activeOnly: Boolean = true, type: ProductType): [Product!]!
+  taxRate(id: ID!): TaxRate
+  taxRates(companyId: ID!, activeOnly: Boolean = true): [TaxRate!]!
+
+  """Aged receivables — invoices grouped by overdue buckets"""
+  agedReceivables(companyId: ID!): [AgedReceivableRow!]!
+}
+
+type AgedReceivableRow {
+  customer: Customer!
+  invoiceNumber: String!
+  invoiceDate: Date!
+  dueDate: Date!
+  balanceDue: Decimal!
+  daysOverdue: Int!
+  agingBucket: String!
+}

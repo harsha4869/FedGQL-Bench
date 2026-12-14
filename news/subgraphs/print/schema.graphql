@@ -1,0 +1,133 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  printEdition(editionId: ID!): PrintEdition
+  printSection(printSectionId: ID!): PrintSection
+  printRoute(routeId: ID!): PrintRoute
+  deliverySubscription(deliverySubId: ID!): DeliverySubscription
+  deliveryException(exceptionId: ID!): DeliveryException
+}
+
+type PrintEdition @key(fields: "editionId") {
+  editionId: ID!
+  editionDate: Date!
+  editionType: EditionType!
+  pageCount: Int
+  status: EditionStatus!
+  createdAt: DateTime!
+  sections: [PrintSection!]!
+}
+
+enum EditionType {
+  DAILY
+  SUNDAY
+  SPECIAL
+}
+
+enum EditionStatus {
+  PLANNING
+  LAYOUT
+  SENT_TO_PRESS
+  PRINTED
+  DISTRIBUTED
+}
+
+type PrintSection @key(fields: "printSectionId") {
+  printSectionId: ID!
+  edition: PrintEdition!
+  editionId: ID!
+  sectionLabel: String!
+  sectionName: String!
+  pageStart: Int!
+  pageEnd: Int!
+  layouts: [PrintLayout!]!
+}
+
+type PrintLayout @key(fields: "layoutId") {
+  layoutId: ID!
+  printSection: PrintSection!
+  printSectionId: ID!
+  article: Article!
+  articleId: ID!
+  pageNumber: Int!
+  position: LayoutPosition
+  columnSpan: Int
+}
+
+enum LayoutPosition {
+  ABOVE_FOLD
+  BELOW_FOLD
+  FULL_PAGE
+  SIDEBAR
+  CONTINUED
+}
+
+type PrintRoute @key(fields: "routeId") {
+  routeId: ID!
+  routeCode: String!
+  region: String!
+  carrierName: String
+  carrierPhone: String
+  isActive: Boolean!
+  createdAt: DateTime!
+  deliverySubscriptions: [DeliverySubscription!]!
+}
+
+type DeliverySubscription @key(fields: "deliverySubId") {
+  deliverySubId: ID!
+  subscription: Subscription!
+  subscriptionId: ID!
+  address: UserAddress!
+  addressId: ID!
+  route: PrintRoute
+  routeId: ID
+  deliveryDays: [String!]
+  holdStart: Date
+  holdEnd: Date
+  createdAt: DateTime!
+  exceptions: [DeliveryException!]!
+}
+
+type DeliveryException @key(fields: "exceptionId") {
+  exceptionId: ID!
+  deliverySubscription: DeliverySubscription!
+  deliverySubId: ID!
+  exceptionDate: Date!
+  exceptionType: ExceptionType!
+  resolution: ResolutionType
+  notes: String
+  reportedAt: DateTime!
+  resolvedAt: DateTime
+}
+
+enum ExceptionType {
+  MISSED
+  LATE
+  DAMAGED
+  WRONG_ADDRESS
+  WEATHER
+  HOLD
+}
+
+enum ResolutionType {
+  REDELIVERED
+  CREDITED
+  UNRESOLVED
+}
+
+# Entity stubs
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type Subscription @key(fields: "subscriptionId") {
+  subscriptionId: ID!
+}
+
+type UserAddress @key(fields: "addressId") {
+  addressId: ID!
+}

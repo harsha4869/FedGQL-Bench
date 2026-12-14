@@ -1,0 +1,112 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+
+type Query {
+  notificationTopic(topicId: ID!): NotificationTopic
+  pushNotification(notificationId: ID!): PushNotification
+  emailNotification(emailNotificationId: ID!): EmailNotification
+  notificationDelivery(deliveryId: ID!): NotificationDelivery
+}
+
+type NotificationTopic @key(fields: "topicId") {
+  topicId: ID!
+  name: String!
+  description: String
+  topicType: TopicType!
+  isActive: Boolean!
+  preferences: [UserNotificationPreference!]!
+  pushNotifications: [PushNotification!]!
+  emailNotifications: [EmailNotification!]!
+}
+
+enum TopicType {
+  BREAKING
+  SECTION
+  NEWSLETTER
+  GAME
+  TEAM
+  PODCAST
+  EVENT
+}
+
+type UserNotificationPreference @key(fields: "userId topicId channel") {
+  user: User!
+  userId: ID!
+  topic: NotificationTopic!
+  topicId: ID!
+  channel: Channel!
+  isEnabled: Boolean!
+  updatedAt: DateTime!
+}
+
+enum Channel {
+  PUSH
+  EMAIL
+  SMS
+}
+
+type PushNotification @key(fields: "notificationId") {
+  notificationId: ID!
+  topic: NotificationTopic
+  topicId: ID
+  article: Article
+  articleId: ID
+  title: String!
+  body: String!
+  deepLink: String
+  audienceSegment: AudienceSegment
+  sentCount: Int!
+  openCount: Int!
+  sentAt: DateTime!
+  deliveries: [NotificationDelivery!]!
+}
+
+enum AudienceSegment {
+  ALL
+  SUBSCRIBERS
+  BREAKING_OPTED_IN
+  TARGETED
+}
+
+type EmailNotification @key(fields: "emailNotificationId") {
+  emailNotificationId: ID!
+  topic: NotificationTopic
+  topicId: ID
+  article: Article
+  articleId: ID
+  subject: String!
+  bodyHtml: String!
+  audienceSegment: String
+  sentCount: Int!
+  openCount: Int!
+  bounceCount: Int!
+  sentAt: DateTime!
+  deliveries: [NotificationDelivery!]!
+}
+
+type NotificationDelivery @key(fields: "deliveryId") {
+  deliveryId: ID!
+  pushNotification: PushNotification
+  notificationId: ID
+  emailNotification: EmailNotification
+  emailNotificationId: ID
+  user: User!
+  userId: ID!
+  channel: Channel!
+  deliveredAt: DateTime
+  openedAt: DateTime
+  clickedAt: DateTime
+  bounced: Boolean!
+  createdAt: DateTime!
+}
+
+# Entity stubs
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}

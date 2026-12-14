@@ -1,0 +1,100 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar Date
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum VendorPaymentTerms { DUE_ON_RECEIPT NET_15 NET_30 NET_60 }
+enum BillStatus         { DRAFT OPEN PARTIAL PAID VOID }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company      @key(fields: "id", resolvable: false) { id: ID! }
+type Account      @key(fields: "id", resolvable: false) { id: ID! }
+type Department   @key(fields: "id", resolvable: false) { id: ID! }
+type Class        @key(fields: "id", resolvable: false) { id: ID! }
+type Product      @key(fields: "id", resolvable: false) { id: ID! }
+type JournalEntry @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Entities ────────────────────────────────────────────────
+
+type Vendor @key(fields: "id") {
+  id: ID!
+  company: Company!
+  displayName: String!
+  email: String
+  phone: String
+  address: String
+  taxId: String
+  is1099Vendor: Boolean!
+  paymentTerms: VendorPaymentTerms!
+  currencyCode: String!
+  isActive: Boolean!
+  bills: [Bill!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Bill @key(fields: "id") {
+  id: ID!
+  company: Company!
+  vendor: Vendor!
+  billNumber: String!
+  billDate: Date!
+  dueDate: Date!
+  status: BillStatus!
+  totalAmount: Decimal!
+  balanceDue: Decimal!
+  apAccount: Account!
+  journalEntry: JournalEntry
+  lines: [BillLine!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type BillLine {
+  id: ID!
+  bill: Bill!
+  account: Account!
+  description: String!
+  quantity: Float!
+  unitCost: Decimal!
+  lineTotal: Decimal!
+  class: Class
+  department: Department
+  product: Product
+  sortOrder: Int!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  vendor(id: ID!): Vendor
+  vendors(companyId: ID!, activeOnly: Boolean = true): [Vendor!]!
+  bill(id: ID!): Bill
+  bills(
+    companyId: ID!
+    status: BillStatus
+    vendorId: ID
+    startDate: Date
+    endDate: Date
+    limit: Int = 50
+    offset: Int = 0
+  ): [Bill!]!
+
+  """Aged payables — bills grouped by overdue buckets"""
+  agedPayables(companyId: ID!): [AgedPayableRow!]!
+}
+
+type AgedPayableRow {
+  vendor: Vendor!
+  billNumber: String!
+  billDate: Date!
+  dueDate: Date!
+  balanceDue: Decimal!
+  daysOverdue: Int!
+  agingBucket: String!
+}

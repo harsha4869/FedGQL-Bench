@@ -1,0 +1,71 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum WorkflowState { ACTIVE DISABLED DISABLED_FORK }
+enum RunStatus { QUEUED WAITING IN_PROGRESS COMPLETED }
+enum RunConclusion { SUCCESS FAILURE NEUTRAL CANCELLED SKIPPED TIMED_OUT ACTION_REQUIRED }
+enum RunnerType { HOSTED SELF_HOSTED }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Workflow @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  name: String!
+  path: String!
+  state: WorkflowState
+  createdAt: String!
+  updatedAt: String!
+
+  runs(limit: Int = 10): [WorkflowRun!]!
+}
+
+type WorkflowRun @key(fields: "id") {
+  id: ID!
+  workflow: Workflow!
+  runNumber: Int!
+  headBranch: String!
+  headSha: String!
+  event: String!
+  status: RunStatus!
+  conclusion: RunConclusion
+  actor: User
+  runAttempt: Int
+  billableMs: Int
+  runnerType: RunnerType
+  startedAt: String
+  completedAt: String
+  createdAt: String!
+  updatedAt: String!
+
+  jobs: [WorkflowJob!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type WorkflowJob {
+  id: ID!
+  run: WorkflowRun!
+  name: String!
+  status: RunStatus!
+  conclusion: RunConclusion
+  runnerName: String
+  startedAt: String
+  completedAt: String
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  workflow(id: ID!): Workflow
+  workflows(repoId: ID!): [Workflow!]!
+  workflowRun(id: ID!): WorkflowRun
+  workflowRuns(repoId: ID!, status: RunStatus, limit: Int = 20): [WorkflowRun!]!
+}

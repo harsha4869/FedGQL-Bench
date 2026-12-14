@@ -1,0 +1,40 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Order @key(fields: "orderId", resolvable: false) {
+  orderId: ID!
+}
+
+type OrderItem @key(fields: "orderItemId", resolvable: false) {
+  orderItemId: ID!
+}
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type Return @key(fields: "returnId") {
+  returnId: ID!
+  order: Order!
+  customer: Customer!
+  reason: String!
+  description: String
+  status: String!
+  refundAmount: Float
+  requestedAt: String!
+  resolvedAt: String
+  items: [ReturnItem!]!
+}
+
+type ReturnItem {
+  returnItemId: ID!
+  returnId: ID!
+  orderItem: OrderItem!
+  quantity: Int!
+  conditionNote: String
+}
+
+type Query {
+  returnRequest(returnId: ID!): Return
+  returnsByCustomer(customerId: ID!, status: String): [Return!]!
+  returnsByOrder(orderId: ID!): [Return!]!
+}

@@ -1,0 +1,246 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+
+type Query {
+  subscriptionPlan(planId: ID!): SubscriptionPlan
+  subscriptionPlans: [SubscriptionPlan!]!
+  subscription(subscriptionId: ID!): Subscription
+  userSubscriptions(userId: ID!): [Subscription!]!
+  paymentTransaction(transactionId: ID!): PaymentTransaction
+  giftSubscription(giftId: ID!): GiftSubscription
+  promoCode(code: String!): PromoCode
+  currency(currencyCode: String!): Currency
+}
+
+type SubscriptionPlan @key(fields: "planId") {
+  planId: ID!
+  name: String!
+  product: ProductType!
+  billingPeriod: BillingPeriod!
+  priceCents: Int!
+  currency: Currency!
+  currencyCode: String!
+  includesPrint: Boolean!
+  trialDays: Int!
+  isActive: Boolean!
+  createdAt: DateTime!
+  entitlements: [PlanEntitlement!]!
+  subscriptions: [Subscription!]!
+}
+
+enum ProductType {
+  NEWS
+  COOKING
+  GAMES
+  WIRECUTTER
+  ATHLETIC
+  BUNDLE
+  ALL_ACCESS
+}
+
+enum BillingPeriod {
+  MONTHLY
+  ANNUAL
+  WEEKLY
+}
+
+type Currency @key(fields: "currencyCode") {
+  currencyCode: String!
+  name: String!
+  symbol: String!
+  minorUnitDigits: Int!
+  isActive: Boolean!
+}
+
+type PlanEntitlement {
+  entitlementId: ID!
+  plan: SubscriptionPlan!
+  planId: ID!
+  product: String!
+  feature: String!
+  usageLimit: Int
+}
+
+type Subscription @key(fields: "subscriptionId") {
+  subscriptionId: ID!
+  user: User!
+  userId: ID!
+  plan: SubscriptionPlan!
+  planId: ID!
+  status: SubscriptionStatus!
+  startedAt: DateTime!
+  trialEndsAt: DateTime
+  currentPeriodStart: DateTime!
+  currentPeriodEnd: DateTime!
+  canceledAt: DateTime
+  cancelReason: String
+  paymentProvider: PaymentProvider
+  externalSubId: String
+  deletedAt: DateTime
+  createdAt: DateTime!
+  members: [SubscriptionMember!]!
+  events: [SubscriptionEvent!]!
+  discounts: [SubscriptionDiscount!]!
+  paymentTransactions: [PaymentTransaction!]!
+  gift: GiftSubscription
+  deliverySubscriptions: [DeliverySubscription!]!
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAUSED
+  CANCELED
+  EXPIRED
+  PAST_DUE
+}
+
+enum PaymentProvider {
+  STRIPE
+  APPLE
+  GOOGLE
+  PAYPAL
+}
+
+type SubscriptionMember @key(fields: "subscriptionId userId") {
+  subscription: Subscription!
+  subscriptionId: ID!
+  user: User!
+  userId: ID!
+  role: MemberRole!
+  addedAt: DateTime!
+  removedAt: DateTime
+}
+
+enum MemberRole {
+  OWNER
+  MEMBER
+}
+
+type SubscriptionEvent {
+  eventId: ID!
+  subscription: Subscription!
+  subscriptionId: ID!
+  eventType: EventType!
+  oldPlan: SubscriptionPlan
+  oldPlanId: ID
+  newPlan: SubscriptionPlan
+  newPlanId: ID
+  metadata: String
+  performedBy: PerformedBy!
+  createdAt: DateTime!
+}
+
+enum EventType {
+  CREATED
+  ACTIVATED
+  UPGRADED
+  DOWNGRADED
+  PAUSED
+  RESUMED
+  CANCELED
+  EXPIRED
+  PAYMENT_FAILED
+  PAYMENT_RECOVERED
+  PLAN_CHANGED
+}
+
+enum PerformedBy {
+  USER
+  SYSTEM
+  SUPPORT
+  BILLING
+}
+
+type PromoCode @key(fields: "promoId") {
+  promoId: ID!
+  code: String!
+  description: String
+  discountType: DiscountType!
+  discountValue: Int!
+  applicablePlanIds: [ID!]
+  maxUses: Int
+  currentUses: Int!
+  validFrom: DateTime!
+  validUntil: DateTime!
+  isActive: Boolean!
+  createdAt: DateTime!
+  discounts: [SubscriptionDiscount!]!
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED_CENTS
+  TRIAL_EXTENSION
+}
+
+type SubscriptionDiscount {
+  discountId: ID!
+  subscription: Subscription!
+  subscriptionId: ID!
+  promoCode: PromoCode
+  promoId: ID
+  discountType: String!
+  discountValue: Int!
+  appliedAt: DateTime!
+  expiresAt: DateTime
+}
+
+type PaymentTransaction @key(fields: "transactionId") {
+  transactionId: ID!
+  subscription: Subscription!
+  subscriptionId: ID!
+  amountCents: Int!
+  currency: Currency!
+  currencyCode: String!
+  status: PaymentStatus!
+  paymentMethod: PaymentMethod
+  externalTxnId: String
+  failureReason: String
+  processedAt: DateTime!
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  DISPUTED
+  PENDING
+}
+
+enum PaymentMethod {
+  CARD
+  PAYPAL
+  APPLE_PAY
+  GOOGLE_PAY
+  BANK_TRANSFER
+}
+
+type GiftSubscription @key(fields: "giftId") {
+  giftId: ID!
+  purchaser: User!
+  purchaserUserId: ID!
+  recipientEmail: String!
+  recipient: User
+  recipientUserId: ID
+  plan: SubscriptionPlan!
+  planId: ID!
+  subscription: Subscription
+  subscriptionId: ID
+  redemptionCode: String!
+  message: String
+  redeemedAt: DateTime
+  expiresAt: DateTime!
+  purchasedAt: DateTime!
+}
+
+# Entity stubs
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type DeliverySubscription @key(fields: "deliverySubId") {
+  deliverySubId: ID!
+}

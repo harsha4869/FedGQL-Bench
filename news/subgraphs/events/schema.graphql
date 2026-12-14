@@ -1,0 +1,132 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+
+type Query {
+  venue(venueId: ID!): Venue
+  event(eventId: ID!): Event
+  eventTicket(ticketId: ID!): EventTicket
+}
+
+type Venue @key(fields: "venueId") {
+  venueId: ID!
+  name: String!
+  address: String
+  city: String
+  state: String
+  country: String!
+  capacity: Int
+  isVirtual: Boolean!
+  virtualPlatform: String
+  createdAt: DateTime!
+  events: [Event!]!
+}
+
+type Event @key(fields: "eventId") {
+  eventId: ID!
+  title: String!
+  slug: String!
+  description: String
+  eventType: EventType!
+  venue: Venue
+  venueId: ID
+  startsAt: DateTime!
+  endsAt: DateTime
+  ticketPriceCents: Int
+  currency: Currency!
+  currencyCode: String!
+  maxCapacity: Int
+  isSubscriberOnly: Boolean!
+  coverImageUrl: String
+  status: EventStatus!
+  relatedArticle: Article
+  relatedArticleId: ID
+  deletedAt: DateTime
+  createdAt: DateTime!
+  speakers: [EventSpeaker!]!
+  tickets: [EventTicket!]!
+}
+
+enum EventType {
+  TIMES_TALK
+  LIVE_JOURNALISM
+  SUBSCRIBER_EXCLUSIVE
+  BOOK_CLUB
+  COOKING_CLASS
+  ATHLETIC_EVENT
+  VIRTUAL
+}
+
+enum EventStatus {
+  UPCOMING
+  ON_SALE
+  SOLD_OUT
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+}
+
+type EventSpeaker @key(fields: "eventId staffId externalName") {
+  event: Event!
+  eventId: ID!
+  staff: Staff
+  staffId: ID
+  externalName: String
+  externalBio: String
+  role: SpeakerRole!
+  displayOrder: Int!
+}
+
+enum SpeakerRole {
+  SPEAKER
+  MODERATOR
+  PANELIST
+  PERFORMER
+}
+
+type EventTicket @key(fields: "ticketId") {
+  ticketId: ID!
+  event: Event!
+  eventId: ID!
+  user: User!
+  userId: ID!
+  ticketType: TicketType!
+  priceCents: Int!
+  currency: Currency!
+  currencyCode: String!
+  status: TicketStatus!
+  purchasedAt: DateTime!
+  checkedInAt: DateTime
+}
+
+enum TicketType {
+  GENERAL
+  VIP
+  PRESS
+  COMP
+}
+
+enum TicketStatus {
+  ACTIVE
+  USED
+  REFUNDED
+  CANCELED
+}
+
+# Entity stubs
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+}
+
+type Currency @key(fields: "currencyCode") {
+  currencyCode: String!
+}

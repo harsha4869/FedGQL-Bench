@@ -1,0 +1,71 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+enum TaskStatus { NOT_STARTED IN_PROGRESS COMPLETED WAITING_ON_SOMEONE_ELSE DEFERRED }
+enum TaskPriority { LOW NORMAL HIGH }
+enum TaskWhoType { CONTACT LEAD }
+enum TaskWhatType { ACCOUNT OPPORTUNITY CASE CAMPAIGN }
+enum NoteParentType { ACCOUNT CONTACT OPPORTUNITY CASE }
+
+type User        @key(fields: "id", resolvable: false) { id: ID! }
+type Account     @key(fields: "id", resolvable: false) { id: ID! }
+type Contact     @key(fields: "id", resolvable: false) { id: ID! }
+type Lead        @key(fields: "id", resolvable: false) { id: ID! }
+type Opportunity @key(fields: "id", resolvable: false) { id: ID! }
+type Case        @key(fields: "id", resolvable: false) { id: ID! }
+type Campaign    @key(fields: "id", resolvable: false) { id: ID! }
+
+union TaskWho    = Contact | Lead
+union TaskWhat   = Account | Opportunity | Case | Campaign
+union NoteParent = Account | Contact | Opportunity | Case
+
+type Task @key(fields: "id") {
+  id: ID!
+  subject: String!
+  status: TaskStatus!
+  priority: TaskPriority!
+  activityDate: DateTime
+  isClosed: Boolean!
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  owner: User!
+  ownerId: ID!
+  who: TaskWho
+  whoId: ID
+  whoType: TaskWhoType
+  what: TaskWhat
+  whatId: ID
+  whatType: TaskWhatType
+}
+
+type Note @key(fields: "id") {
+  id: ID!
+  title: String!
+  body: String
+  createdDate: DateTime!
+  owner: User!
+  ownerId: ID!
+  parent: NoteParent!
+  parentId: ID!
+  parentType: NoteParentType!
+}
+
+extend type Account     @key(fields: "id") { tasks: [Task!]! notes: [Note!]! }
+extend type Contact     @key(fields: "id") { tasks: [Task!]! notes: [Note!]! }
+extend type Lead        @key(fields: "id") { tasks: [Task!]! }
+extend type Opportunity @key(fields: "id") { tasks: [Task!]! notes: [Note!]! }
+extend type Case        @key(fields: "id") { tasks: [Task!]! notes: [Note!]! }
+extend type Campaign    @key(fields: "id") { tasks: [Task!]! }
+extend type User        @key(fields: "id") { ownedTasks(first: Int, after: String): TaskConnection! ownedNotes: [Note!]! }
+
+type TaskConnection { edges: [TaskEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type TaskEdge { node: Task! cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  task(id: ID!): Task
+  tasks(first: Int, after: String): TaskConnection!
+  note(id: ID!): Note
+  notes: [Note!]!
+}

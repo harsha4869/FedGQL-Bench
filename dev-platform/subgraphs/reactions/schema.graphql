@@ -1,0 +1,56 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum ReactionContent { PLUS_ONE MINUS_ONE LAUGH CONFUSED HEART HOORAY EYES ROCKET }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Issue @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Comment @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type PrReviewComment @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Release @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Discussion @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type DiscussionComment @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type Reaction {
+  id: ID!
+  user: User!
+  content: ReactionContent!
+  createdAt: String!
+
+  # Exactly one of these will be non-null
+  issue: Issue
+  comment: Comment
+  prReviewComment: PrReviewComment
+  release: Release
+  discussion: Discussion
+  discussionComment: DiscussionComment
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  reactionsForIssue(issueId: ID!): [Reaction!]!
+  reactionsForComment(commentId: ID!): [Reaction!]!
+  reactionsForDiscussion(discussionId: ID!): [Reaction!]!
+}

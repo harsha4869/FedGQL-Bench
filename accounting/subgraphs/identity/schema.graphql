@@ -1,0 +1,62 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable"])
+
+# ── Custom scalars ──────────────────────────────────────────
+scalar DateTime
+
+# ── Enums ───────────────────────────────────────────────────
+enum UserType      { INDIVIDUAL BUSINESS ACCOUNTANT }
+enum UserStatus    { ACTIVE SUSPENDED PENDING_VERIFICATION }
+enum MfaType       { TOTP SMS BACKUP_CODE }
+enum KeyPurpose    { SSN BANK_ROUTING PLAID_TOKEN MFA_SECRET GENERAL }
+
+# ── Entities ────────────────────────────────────────────────
+
+type User @key(fields: "id") {
+  id: ID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  phone: String
+  userType: UserType!
+  status: UserStatus!
+  emailVerifiedAt: DateTime
+  mfaEnabled: Boolean!
+  lastLoginAt: DateTime
+  mfaCredentials: [MfaCredential!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type MfaCredential {
+  id: ID!
+  mfaType: MfaType!
+  isActive: Boolean!
+  createdAt: DateTime!
+  lastUsedAt: DateTime
+}
+
+type EncryptionKey {
+  id: ID!
+  keyName: String!
+  keyPurpose: KeyPurpose!
+  keyReference: String!
+  isActive: Boolean!
+  createdAt: DateTime!
+  rotatedAt: DateTime
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  """Fetch a user by ID"""
+  user(id: ID!): User
+
+  """Fetch the currently authenticated user"""
+  me: User
+
+  """List encryption key metadata (admin only)"""
+  encryptionKeys: [EncryptionKey!]!
+}

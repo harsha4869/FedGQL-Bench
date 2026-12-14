@@ -1,0 +1,102 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Stubs ──────────────────────────────────────────────────
+
+type Vehicle @key(fields: "vehicleId", resolvable: false) {
+  vehicleId: ID!
+}
+
+type Dealer @key(fields: "dealerId", resolvable: false) {
+  dealerId: ID!
+}
+
+type Staff @key(fields: "staffId", resolvable: false) {
+  staffId: ID!
+}
+
+type ServiceBay @key(fields: "bayId", resolvable: false) {
+  bayId: ID!
+}
+
+type Platform @key(fields: "platformId", resolvable: false) {
+  platformId: ID!
+}
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum PartCategory {
+  ENGINE
+  TRANSMISSION
+  BRAKE
+  SUSPENSION
+  ELECTRICAL
+  BODY
+  INTERIOR
+  HVAC
+  EXHAUST
+  FLUID
+  BATTERY
+  TIRE
+  ACCESSORY
+}
+
+enum ServiceType {
+  SCHEDULED_MAINTENANCE
+  REPAIR
+  RECALL
+  WARRANTY_CLAIM
+  INSPECTION
+  TIRE_SERVICE
+  SOFTWARE_UPDATE
+  BODYWORK
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type Part @key(fields: "partId") {
+  partId: ID!
+  partNumber: String!
+  name: String!
+  category: PartCategory!
+  unitCost: Float!
+  supplier: String
+  platform: Platform
+  isActive: Boolean!
+}
+
+type ServiceRecord @key(fields: "serviceId") {
+  serviceId: ID!
+  vehicle: Vehicle!
+  dealer: Dealer!
+  advisor: Staff
+  technician: Staff
+  bay: ServiceBay
+  serviceDate: String!
+  odometerKm: Int!
+  serviceType: ServiceType!
+  description: String
+  laborHours: Float
+  laborCost: Float!
+  partsCost: Float!
+  totalCost: Float!
+  partsUsed: [ServicePart!]!
+  createdAt: String!
+}
+
+type ServicePart {
+  serviceRecord: ServiceRecord!
+  part: Part!
+  quantity: Int!
+  lineCost: Float!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  part(partId: ID!): Part
+  partByNumber(partNumber: String!): Part
+  parts(category: PartCategory, platformId: ID): [Part!]!
+  serviceRecord(serviceId: ID!): ServiceRecord
+  serviceHistory(vehicleId: ID!, serviceType: ServiceType): [ServiceRecord!]!
+  servicesByDealer(dealerId: ID!, startDate: String, endDate: String): [ServiceRecord!]!
+}

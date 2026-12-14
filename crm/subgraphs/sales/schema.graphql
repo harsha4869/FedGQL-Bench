@@ -1,0 +1,96 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+scalar DateTime
+
+enum OpportunityStage { PROSPECTING QUALIFICATION NEEDS_ANALYSIS VALUE_PROPOSITION ID_DECISION_MAKERS PERCEPTION_ANALYSIS PROPOSAL_PRICE_QUOTE NEGOTIATION_REVIEW CLOSED_WON CLOSED_LOST }
+enum ContactRole { DECISION_MAKER BUSINESS_USER TECHNICAL_BUYER ECONOMIC_BUYER INFLUENCER OTHER }
+enum TeamRole { ACCOUNT_EXECUTIVE SALES_ENGINEER SOLUTION_ARCHITECT PRODUCT_SPECIALIST EXECUTIVE_SPONSOR }
+
+type User     @key(fields: "id", resolvable: false) { id: ID! }
+type Account  @key(fields: "id", resolvable: false) { id: ID! }
+type Contact  @key(fields: "id", resolvable: false) { id: ID! }
+type Product  @key(fields: "id", resolvable: false) { id: ID! }
+type Campaign @key(fields: "id", resolvable: false) { id: ID! }
+
+type Opportunity @key(fields: "id") {
+  id: ID!
+  name: String!
+  stageName: OpportunityStage!
+  amount: Float
+  closeDate: DateTime!
+  probability: Float
+  leadSource: String
+  createdDate: DateTime!
+  lastModifiedDate: DateTime!
+  account: Account!
+  accountId: ID!
+  owner: User!
+  ownerId: ID!
+  campaign: Campaign
+  campaignId: ID
+  lineItems: [OpportunityLineItem!]!
+  totalLineItemAmount: Float
+  contactRoles: [OpportunityContactRole!]!
+  primaryContact: OpportunityContactRole
+  teamMembers: [OpportunityTeamMember!]!
+  weightedAmount: Float
+}
+
+type OpportunityLineItem @key(fields: "id") {
+  id: ID!
+  quantity: Float!
+  unitPrice: Float!
+  totalPrice: Float
+  discount: Float
+  opportunity: Opportunity!
+  opportunityId: ID!
+  product: Product!
+  productId: ID!
+  netPrice: Float
+}
+
+type OpportunityContactRole @key(fields: "id") {
+  id: ID!
+  role: ContactRole!
+  isPrimary: Boolean!
+  opportunity: Opportunity!
+  opportunityId: ID!
+  contact: Contact!
+  contactId: ID!
+}
+
+type OpportunityTeamMember @key(fields: "id") {
+  id: ID!
+  teamMemberRole: TeamRole!
+  commissionSplit: Float
+  opportunity: Opportunity!
+  opportunityId: ID!
+  user: User!
+  userId: ID!
+}
+
+extend type Account @key(fields: "id") {
+  opportunities(first: Int, after: String): OpportunityConnection!
+  pipelineSummary: PipelineSummary
+}
+
+extend type User @key(fields: "id") {
+  ownedOpportunities(first: Int, after: String): OpportunityConnection!
+}
+
+extend type Contact @key(fields: "id") {
+  opportunityRoles: [OpportunityContactRole!]!
+}
+
+type PipelineSummary { totalAmount: Float! weightedAmount: Float! count: Int! byStage: [StageSummary!]! }
+type StageSummary { stage: OpportunityStage! totalAmount: Float! count: Int! }
+
+type OpportunityConnection { edges: [OpportunityEdge!]! pageInfo: PageInfo! totalCount: Int! }
+type OpportunityEdge { node: Opportunity! cursor: String! }
+type PageInfo @shareable { hasNextPage: Boolean! hasPreviousPage: Boolean! startCursor: String endCursor: String }
+
+type Query {
+  opportunity(id: ID!): Opportunity
+  opportunities(first: Int, after: String): OpportunityConnection!
+  pipelineAnalytics: PipelineSummary!
+}

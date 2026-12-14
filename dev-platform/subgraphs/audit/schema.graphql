@@ -1,0 +1,31 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Organization @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type AuditEvent {
+  id: ID!
+  actor: User
+  organization: Organization
+  action: String!
+  targetType: String
+  targetId: String
+  metadata: String
+  ipAddress: String
+  userAgent: String
+  countryCode: String
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  auditEvents(orgId: ID!, action: String, limit: Int = 50, offset: Int = 0): [AuditEvent!]!
+  auditEventsByActor(actorId: ID!, limit: Int = 50): [AuditEvent!]!
+}

@@ -1,0 +1,49 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type Property @key(fields: "id") { id: ID! }
+
+type Zestimate @key(fields: "id") {
+  id: ID!
+  property: Property!
+  estimateDate: String!
+  value: Float!
+  lowRange: Float
+  highRange: Float
+  rentalEstimate: Float
+  confidenceScore: Float
+}
+
+type PriceHistoryEvent @key(fields: "id") {
+  id: ID!
+  property: Property!
+  eventDate: String!
+  eventType: PriceEventType!
+  price: Float!
+  source: String
+}
+
+type TaxRecord @key(fields: "id") {
+  id: ID!
+  property: Property!
+  taxYear: Int!
+  taxAmount: Float
+  assessedValue: Float
+  landValue: Float
+  improvementValue: Float
+}
+
+enum PriceEventType { LISTED PRICE_CHANGE SOLD PENDING DELISTED }
+
+extend type Property {
+  currentZestimate: Zestimate
+  zestimateHistory(months: Int): [Zestimate!]!
+  priceHistory: [PriceHistoryEvent!]!
+  taxHistory: [TaxRecord!]!
+}
+
+type Query {
+  currentZestimate(propertyId: ID!): Zestimate
+  zestimateHistory(propertyId: ID!, months: Int): [Zestimate!]!
+  priceHistory(propertyId: ID!): [PriceHistoryEvent!]!
+  taxHistory(propertyId: ID!): [TaxRecord!]!
+}

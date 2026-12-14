@@ -1,0 +1,198 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external", "@requires", "@provides", "@tag"])
+
+scalar DateTime
+scalar Date
+
+type Query {
+  user(userId: ID!): User
+  users(limit: Int = 20, offset: Int = 0): [User!]!
+  userProfile(userId: ID!): UserProfile
+  userTrustScore(userId: ID!): UserTrustScore
+}
+
+type User @key(fields: "userId") {
+  userId: ID!
+  email: String!
+  firstName: String
+  lastName: String
+  displayName: String
+  dateOfBirth: Date
+  country: String
+  zipCode: String
+  emailVerified: Boolean!
+  isActive: Boolean!
+  deletedAt: DateTime
+  registeredAt: DateTime!
+  lastLoginAt: DateTime
+  profile: UserProfile
+  addresses: [UserAddress!]!
+  trustScore: UserTrustScore
+  teamFollows: [UserTeamFollow!]!
+  athleteFollows: [UserAthleteFollow!]!
+  recipeBoxes: [UserRecipeBox!]!
+  readingHistory: [ReadingHistory!]!
+  savedArticles: [SavedArticle!]!
+  playerStats: [GamePlayerStat!]!
+  experimentAssignments: [UserExperimentAssignment!]!
+  notificationPreferences: [UserNotificationPreference!]!
+}
+
+type UserProfile @key(fields: "userId") {
+  userId: ID!
+  avatarUrl: String
+  bio: String
+  preferredSections: [String!]
+  readingHistoryOptIn: Boolean!
+  personalizationOptIn: Boolean!
+  updatedAt: DateTime!
+}
+
+type UserAddress @key(fields: "addressId") {
+  addressId: ID!
+  user: User!
+  userId: ID!
+  addressType: AddressType!
+  line1: String!
+  line2: String
+  city: String!
+  state: String
+  zipCode: String
+  country: String!
+  isDefault: Boolean!
+  createdAt: DateTime!
+}
+
+enum AddressType {
+  BILLING
+  DELIVERY
+  GIFT
+}
+
+type UserTrustScore {
+  user: User!
+  userId: ID!
+  trustScore: Float!
+  tier: TrustTier!
+  totalComments: Int!
+  approvedCount: Int!
+  rejectedCount: Int!
+  lastComputedAt: DateTime!
+}
+
+enum TrustTier {
+  NEW
+  STANDARD
+  TRUSTED
+  VERIFIED
+  SUSPENDED
+}
+
+type UserTeamFollow @key(fields: "userId teamId") {
+  user: User!
+  userId: ID!
+  team: AthleticTeam!
+  teamId: ID!
+  followedAt: DateTime!
+}
+
+type UserAthleteFollow @key(fields: "userId athleteId") {
+  user: User!
+  userId: ID!
+  athlete: Athlete!
+  athleteId: ID!
+  followedAt: DateTime!
+}
+
+type UserRecipeBox @key(fields: "userId recipeId") {
+  userId: ID!
+  recipeId: ID!
+}
+
+type ReadingHistory {
+  user: User!
+  userId: ID!
+  article: Article!
+  articleId: ID!
+  readAt: DateTime!
+  timeSpentSeconds: Int
+  scrollDepthPct: Int
+  referrer: Referrer
+}
+
+enum Referrer {
+  HOMEPAGE
+  SEARCH
+  SOCIAL
+  NEWSLETTER
+  PUSH
+  DIRECT
+  RECOMMENDATION
+  OTHER
+}
+
+type SavedArticle {
+  user: User!
+  userId: ID!
+  article: Article!
+  articleId: ID!
+  savedAt: DateTime!
+}
+
+type GamePlayerStat @key(fields: "statId") {
+  statId: ID!
+}
+
+type UserExperimentAssignment @key(fields: "userId experimentId") {
+  userId: ID!
+  experimentId: ID!
+}
+
+enum Channel {
+  PUSH
+  EMAIL
+  SMS
+}
+
+type UserNotificationPreference @key(fields: "userId topicId channel") {
+  userId: ID!
+  topicId: ID!
+  channel: Channel!
+}
+
+# Entity stubs for cross-subgraph references
+type Article @key(fields: "articleId") {
+  articleId: ID!
+}
+
+type AthleticTeam @key(fields: "teamId") {
+  teamId: ID!
+}
+
+type Athlete @key(fields: "athleteId") {
+  athleteId: ID!
+}
+
+type Recipe @key(fields: "recipeId") {
+  recipeId: ID!
+}
+
+type Game @key(fields: "gameId") {
+  gameId: ID!
+}
+
+type GamePuzzle @key(fields: "puzzleId") {
+  puzzleId: ID!
+}
+
+type Experiment @key(fields: "experimentId") {
+  experimentId: ID!
+}
+
+type ExperimentVariant @key(fields: "variantId") {
+  variantId: ID!
+}
+
+type NotificationTopic @key(fields: "topicId") {
+  topicId: ID!
+}

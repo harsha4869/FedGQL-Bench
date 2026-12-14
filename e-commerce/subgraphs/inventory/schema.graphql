@@ -1,0 +1,36 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type ProductVariant @key(fields: "variantId", resolvable: false) {
+  variantId: ID!
+}
+
+type Warehouse @key(fields: "warehouseId") {
+  warehouseId: ID!
+  name: String!
+  addressLine1: String
+  city: String
+  state: String
+  zipCode: String
+  country: String!
+  capacity: Int
+  isActive: Boolean!
+  createdAt: String!
+}
+
+type InventoryRecord @key(fields: "inventoryId") {
+  inventoryId: ID!
+  variant: ProductVariant!
+  warehouse: Warehouse!
+  quantity: Int!
+  reservedQty: Int!
+  availableQty: Int!
+  reorderLevel: Int!
+  updatedAt: String!
+}
+
+type Query {
+  warehouse(warehouseId: ID!): Warehouse
+  warehouses(isActive: Boolean): [Warehouse!]!
+  inventory(variantId: ID, warehouseId: ID): [InventoryRecord!]!
+  lowStockItems(threshold: Int): [InventoryRecord!]!
+}

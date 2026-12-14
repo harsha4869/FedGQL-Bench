@@ -1,0 +1,124 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+# ══════════════════════════════════════════════════════════
+#  ENGAGEMENT SUBGRAPH — Owns WatchHistory, ViewingSessions,
+#  MyList, Ratings, Downloads
+#
+#  Extends: Profile (user-subgraph), Content & Episode
+#  (content-subgraph), Device (user-subgraph)
+#
+#  DB Tables: watch_history, viewing_sessions, my_list,
+#             ratings, downloads
+# ══════════════════════════════════════════════════════════
+
+# ── Extended entity stubs (owned by other subgraphs) ──
+
+type Profile @key(fields: "id") {
+  id: ID!
+
+  """Incomplete titles — powers 'Continue Watching' row"""
+  continueWatching(limit: Int = 10): [WatchRecord!]!
+
+  """Full watch history, paginated"""
+  watchHistory(limit: Int = 50, offset: Int = 0): [WatchRecord!]!
+
+  """User's personal watchlist"""
+  myList(limit: Int = 50): [MyListItem!]!
+
+  """All ratings by this profile"""
+  ratings: [Rating!]!
+
+  """Offline downloads for this profile"""
+  downloads: [Download!]!
+}
+
+type Content @key(fields: "id") {
+  id: ID!
+
+  """This profile's rating for this content"""
+  userRating(profileId: ID!): Rating
+
+  """This profile's watch progress for this content"""
+  watchProgress(profileId: ID!): WatchRecord
+
+  """Total unique viewers"""
+  totalViews: Int!
+}
+
+type Episode @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Device @key(fields: "id") {
+  id: ID!
+
+  """Currently active streaming sessions on this device"""
+  activeSessions: [ViewingSession!]!
+}
+
+# ── Queries ──
+
+type Query {
+  """Get watch progress for a specific content/episode"""
+  watchProgress(profileId: ID!, contentId: ID!, episodeId: ID): WatchRecord
+}
+
+# ── Owned Types ──
+
+type WatchRecord {
+  id: ID!
+  content: Content!
+  episode: Episode
+  progressSecs: Int!
+  progressPercent: Float!      # computed: progressSecs / totalDuration * 100
+  completed: Boolean!
+  watchedAt: DateTime!
+}
+
+type ViewingSession {
+  id: ID!
+  profile: Profile!
+  content: Content!
+  episode: Episode
+  device: Device!
+  startedAt: DateTime!
+  endedAt: DateTime
+  isActive: Boolean!           # computed: endedAt == null
+  durationMins: Float          # computed: (endedAt - startedAt) in minutes
+}
+
+type MyListItem {
+  content: Content!
+  episode: Episode
+  addedAt: DateTime!
+}
+
+type Rating {
+  content: Content!
+  episode: Episode
+  rating: RatingValue!
+  ratedAt: DateTime!
+}
+
+type Download {
+  id: ID!
+  content: Content!
+  episode: Episode
+  device: Device!
+  downloadedAt: DateTime!
+  expiresAt: DateTime!
+  isExpired: Boolean!          # computed: now() > expiresAt
+}
+
+# ── Enums ──
+
+enum RatingValue {
+  THUMBS_UP
+  THUMBS_DOWN
+  LOVE
+}
+
+# ── Scalars ──
+
+scalar DateTime

@@ -1,0 +1,165 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external"])
+
+type User @key(fields: "id") { id: ID! }
+type Agent @key(fields: "id") { id: ID! }
+type Brokerage @key(fields: "id", resolvable: false) { id: ID! }
+type Listing @key(fields: "id") { id: ID! }
+
+type Offer @key(fields: "id") {
+  id: ID!
+  listing: Listing!
+  buyer: User!
+  buyerAgent: Agent
+  parentOffer: Offer
+  counterOffers: [Offer!]!
+  offerAmount: Float!
+  earnestMoney: Float
+  financingType: FinancingType!
+  contingencies: String
+  expirationDate: String
+  status: OfferStatus!
+  counterNotes: String
+  previousTermsSnapshot: String
+  submittedAt: String!
+  respondedAt: String
+  statusHistory: [OfferStatusChange!]!
+  isDeleted: Boolean!
+}
+
+type Transaction @key(fields: "id") {
+  id: ID!
+  offer: Offer!
+  listing: Listing!
+  buyer: User!
+  seller: User!
+  finalPrice: Float!
+  closingDate: String
+  status: TransactionStatus!
+  buyerAgent: Agent
+  sellerAgent: Agent
+  escrowCompany: EscrowCompany
+  titleCompany: TitleCompany
+  buyerAgentCommissionPct: Float
+  buyerAgentCommissionAmount: Float
+  sellerAgentCommissionPct: Float
+  sellerAgentCommissionAmount: Float
+  escrowDeposits: [EscrowDeposit!]!
+  commissions: [Commission!]!
+  documents: [Document!]!
+  statusHistory: [TransactionStatusChange!]!
+  createdAt: String!
+  updatedAt: String
+  isDeleted: Boolean!
+}
+
+type EscrowDeposit @key(fields: "id") {
+  id: ID!
+  transaction: Transaction!
+  escrowCompany: EscrowCompany
+  amount: Float!
+  depositDate: String!
+  status: EscrowDepositStatus!
+  notes: String
+  createdAt: String!
+}
+
+type Commission @key(fields: "id") {
+  id: ID!
+  transaction: Transaction!
+  agent: Agent!
+  brokerage: Brokerage
+  role: CommissionRole!
+  commissionPct: Float
+  commissionAmount: Float!
+  brokerageSplitPct: Float
+  agentNetAmount: Float
+  feeType: CommissionFeeType!
+  capAmount: Float
+  adjustmentNotes: String
+  createdAt: String!
+}
+
+type Document @key(fields: "id") {
+  id: ID!
+  transaction: Transaction
+  listing: Listing
+  uploadedBy: User!
+  documentType: DocumentType!
+  fileName: String!
+  fileUrl: String!
+  fileSizeBytes: Int
+  mimeType: String
+  description: String
+  uploadedAt: String!
+  isDeleted: Boolean!
+}
+
+type EscrowCompany @key(fields: "id") {
+  id: ID!
+  name: String!
+  phone: String
+  email: String
+  city: String
+  state: String
+  licenseNumber: String
+}
+
+type TitleCompany @key(fields: "id") {
+  id: ID!
+  name: String!
+  phone: String
+  email: String
+  city: String
+  state: String
+  licenseNumber: String
+}
+
+type OfferStatusChange {
+  id: ID!
+  fromStatus: String
+  toStatus: String!
+  changedBy: User!
+  reason: String
+  changedAt: String!
+}
+
+type TransactionStatusChange {
+  id: ID!
+  fromStatus: String
+  toStatus: String!
+  changedBy: User!
+  reason: String
+  changedAt: String!
+}
+
+enum OfferStatus { SUBMITTED COUNTERED ACCEPTED REJECTED WITHDRAWN EXPIRED }
+enum TransactionStatus { IN_ESCROW INSPECTION APPRAISAL CLOSING COMPLETED CANCELLED }
+enum FinancingType { CONVENTIONAL FHA VA CASH USDA OTHER }
+enum EscrowDepositStatus { HELD RELEASED_TO_BUYER RELEASED_TO_SELLER DISPUTED }
+enum CommissionRole { BUYER_AGENT SELLER_AGENT REFERRAL }
+enum CommissionFeeType { PERCENTAGE FLAT_FEE CAPPED }
+enum DocumentType { INSPECTION_REPORT APPRAISAL DISCLOSURE PURCHASE_AGREEMENT ADDENDUM TITLE_REPORT INSURANCE ESCROW_INSTRUCTIONS OTHER }
+
+extend type Listing {
+  offers(status: OfferStatus): [Offer!]!
+  transaction: Transaction
+  documents: [Document!]!
+}
+
+extend type User {
+  submittedOffers: [Offer!]!
+  purchases: [Transaction!]!
+  sales: [Transaction!]!
+}
+
+extend type Agent {
+  commissionHistory: [Commission!]!
+}
+
+type Query {
+  offer(id: ID!): Offer
+  transaction(id: ID!): Transaction
+  document(id: ID!): Document
+  escrowCompanies(state: String): [EscrowCompany!]!
+  titleCompanies(state: String): [TitleCompany!]!
+}

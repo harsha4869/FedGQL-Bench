@@ -1,0 +1,46 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Webhook @key(fields: "id") {
+  id: ID!
+  owner: User!
+  repository: Repository
+  url: String!
+  contentType: String
+  events: [String!]!
+  isActive: Boolean
+  encryptionKeyId: String
+  lastDeliveryAt: String
+  lastError: String
+  createdAt: String!
+  updatedAt: String!
+
+  deliveries(limit: Int = 10): [WebhookDelivery!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type WebhookDelivery {
+  id: ID!
+  webhook: Webhook!
+  eventType: String!
+  responseStatus: Int
+  responseBody: String
+  durationMs: Int
+  isSuccessful: Boolean
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  webhook(id: ID!): Webhook
+  webhooks(ownerId: ID!, repoId: ID): [Webhook!]!
+}

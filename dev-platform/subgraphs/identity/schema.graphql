@@ -1,0 +1,72 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum UserType { USER ORGANIZATION BOT }
+enum SocialPlatform { TWITTER LINKEDIN MASTODON FACEBOOK INSTAGRAM YOUTUBE OTHER }
+
+# ─── Entities ────────────────────────────────────────────
+type User @key(fields: "id") {
+  id: ID!
+  username: String!
+  email: String
+  displayName: String
+  bio: String
+  avatarUrl: String
+  location: String
+  websiteUrl: String
+  company: String
+  isHireable: Boolean
+  type: UserType!
+  createdAt: String!
+  updatedAt: String!
+  deletedAt: String
+
+  # Relations
+  emails: [EmailAddress!]!
+  sshKeys: [SshKey!]!
+  gpgKeys: [GpgKey!]!
+  socialLinks: [UserSocialLink!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type EmailAddress {
+  id: ID!
+  email: String!
+  isPrimary: Boolean
+  isVerified: Boolean
+  isPublic: Boolean
+  createdAt: String!
+}
+
+type SshKey {
+  id: ID!
+  title: String
+  keyFingerprint: String!
+  publicKey: String!
+  isVerified: Boolean
+  createdAt: String!
+  lastUsedAt: String
+}
+
+type GpgKey {
+  id: ID!
+  keyId: String!
+  publicKey: String!
+  emails: [String!]
+  createdAt: String!
+}
+
+type UserSocialLink {
+  id: ID!
+  platform: SocialPlatform!
+  url: String!
+  displayName: String
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  user(id: ID!): User
+  userByUsername(username: String!): User
+  users(limit: Int = 20, offset: Int = 0): [User!]!
+}

@@ -1,0 +1,56 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external"])
+
+scalar DateTime
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  PUSH
+  IN_APP
+}
+
+enum NotificationEventType {
+  PAYMENT
+  DISPUTE
+  SECURITY
+  MARKETING
+}
+
+enum NotificationStatus {
+  SENT
+  DELIVERED
+  FAILED
+  BOUNCED
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  notificationPreferences: [NotificationPreference!]!
+  notificationLogs(limit: Int = 20, offset: Int = 0): [NotificationLog!]!
+}
+
+type NotificationPreference {
+  id: ID!
+  user: User!
+  channel: NotificationChannel!
+  eventType: NotificationEventType!
+  enabled: Boolean!
+}
+
+type NotificationLog {
+  id: ID!
+  user: User!
+  channel: NotificationChannel!
+  eventType: String!
+  subject: String
+  status: NotificationStatus!
+  sentAt: DateTime!
+}
+
+type Query {
+  notificationPreference(id: ID!): NotificationPreference
+  notificationPreferencesByUser(userId: ID!, channel: NotificationChannel, eventType: NotificationEventType): [NotificationPreference!]!
+  notificationLog(id: ID!): NotificationLog
+  notificationLogsByUser(userId: ID!, channel: NotificationChannel, status: NotificationStatus, limit: Int = 20, offset: Int = 0): [NotificationLog!]!
+}

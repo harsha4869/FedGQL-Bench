@@ -1,0 +1,70 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum OrgPlan { FREE TEAM ENTERPRISE }
+enum OrgDefaultPermission { NONE READ WRITE ADMIN }
+enum OrgMemberRole { MEMBER ADMIN BILLING_MANAGER }
+enum OrgMemberState { ACTIVE PENDING }
+enum MemberVisibility { PUBLIC PRIVATE }
+enum TeamPrivacy { SECRET CLOSED }
+enum TeamMemberRole { MEMBER MAINTAINER }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Organization @key(fields: "id") {
+  id: ID!
+  user: User!
+  billingEmail: String
+  plan: OrgPlan
+  twoFactorRequirementEnabled: Boolean
+  defaultRepoPermission: OrgDefaultPermission
+
+  members: [OrgMember!]!
+  teams: [Team!]!
+}
+
+type Team @key(fields: "id") {
+  id: ID!
+  organization: Organization!
+  name: String!
+  slug: String!
+  description: String
+  privacy: TeamPrivacy
+  parentTeam: Team
+  createdAt: String!
+  updatedAt: String!
+
+  members: [TeamMember!]!
+  childTeams: [Team!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type OrgMember {
+  id: ID!
+  organization: Organization!
+  user: User!
+  role: OrgMemberRole!
+  state: OrgMemberState!
+  visibility: MemberVisibility
+  createdAt: String!
+  updatedAt: String!
+}
+
+type TeamMember {
+  id: ID!
+  team: Team!
+  user: User!
+  role: TeamMemberRole
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  organization(id: ID!): Organization
+  organizations(limit: Int = 20, offset: Int = 0): [Organization!]!
+  team(id: ID!): Team
+}

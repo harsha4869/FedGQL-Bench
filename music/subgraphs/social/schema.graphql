@@ -1,0 +1,114 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires", "@provides"])
+
+type Query {
+  playlist(id: ID!): Playlist
+  playlists(userId: ID!): [Playlist!]!
+  userFollowers(userId: ID!): [UserFollower!]!
+  followedArtists(userId: ID!): [FollowedArtist!]!
+  blendedPlaylist(id: ID!): BlendedPlaylist
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  playlists: [Playlist!]!
+  playlistFollowers: [PlaylistFollower!]!
+  followedArtists: [FollowedArtist!]!
+  followers: [UserFollower!]!
+  following: [UserFollower!]!
+  collaborativePermissions: [CollaborativePlaylistPermission!]!
+  blendMemberships: [BlendMember!]!
+}
+
+type Artist @key(fields: "id") {
+  id: ID!
+  followers: [FollowedArtist!]!
+}
+
+type Track @key(fields: "id") {
+  id: ID!
+  playlistTracks: [PlaylistTrack!]!
+}
+
+type Playlist @key(fields: "id") {
+  id: ID!
+  ownerId: ID!
+  owner: User!
+  title: String!
+  description: String
+  coverImage: String
+  isPublic: Boolean!
+  collaborative: Boolean!
+  followerCount: Int!
+  createdAt: String!
+  updatedAt: String!
+
+  tracks: [PlaylistTrack!]!
+  followers: [PlaylistFollower!]!
+  permissions: [CollaborativePlaylistPermission!]!
+}
+
+type PlaylistTrack {
+  id: ID!
+  playlistId: ID!
+  playlist: Playlist!
+  trackId: ID!
+  track: Track!
+  addedBy: ID
+  addedByUser: User
+  position: Int!
+  addedAt: String!
+}
+
+type CollaborativePlaylistPermission {
+  playlistId: ID!
+  playlist: Playlist!
+  userId: ID!
+  user: User!
+  role: String!
+  invitedBy: ID
+  invitedByUser: User
+  invitedAt: String!
+}
+
+type PlaylistFollower {
+  userId: ID!
+  user: User!
+  playlistId: ID!
+  playlist: Playlist!
+  followedAt: String!
+}
+
+type FollowedArtist {
+  userId: ID!
+  user: User!
+  artistId: ID!
+  artist: Artist!
+  followedAt: String!
+}
+
+type UserFollower {
+  followerId: ID!
+  follower: User!
+  followingId: ID!
+  following: User!
+  followedAt: String!
+}
+
+type BlendedPlaylist @key(fields: "id") {
+  id: ID!
+  playlistId: ID!
+  playlist: Playlist!
+  matchScore: Float!
+  createdAt: String!
+
+  members: [BlendMember!]!
+}
+
+type BlendMember {
+  blendId: ID!
+  blend: BlendedPlaylist!
+  userId: ID!
+  user: User!
+  joinedAt: String!
+}

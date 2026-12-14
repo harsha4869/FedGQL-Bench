@@ -1,0 +1,53 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Customer @key(fields: "customerId", resolvable: false) {
+  customerId: ID!
+}
+
+type ProductVariant @key(fields: "variantId", resolvable: false) {
+  variantId: ID!
+}
+
+type Product @key(fields: "productId", resolvable: false) {
+  productId: ID!
+}
+
+type ShoppingCart @key(fields: "cartId") {
+  cartId: ID!
+  customer: Customer
+  sessionId: String
+  items: [CartItem!]!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type CartItem {
+  cartItemId: ID!
+  cartId: ID!
+  variant: ProductVariant!
+  quantity: Int!
+  addedAt: String!
+}
+
+type Wishlist @key(fields: "wishlistId") {
+  wishlistId: ID!
+  customer: Customer!
+  name: String!
+  isPublic: Boolean!
+  items: [WishlistItem!]!
+  createdAt: String!
+}
+
+type WishlistItem {
+  wishlistItemId: ID!
+  wishlistId: ID!
+  product: Product!
+  addedAt: String!
+}
+
+type Query {
+  shoppingCart(cartId: ID!): ShoppingCart
+  cartByCustomer(customerId: ID!): ShoppingCart
+  wishlist(wishlistId: ID!): Wishlist
+  wishlistsByCustomer(customerId: ID!): [Wishlist!]!
+}

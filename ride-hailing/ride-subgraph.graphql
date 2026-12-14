@@ -1,0 +1,142 @@
+# ─────────────────────────────────────────────────
+# Ride Subgraph
+# Owns: Ride, RideRoute, Notification
+# Team: Trip & Dispatch
+# ─────────────────────────────────────────────────
+
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@external", "@requires"])
+
+# ── Enums ──
+
+enum RideStatus {
+  REQUESTED
+  MATCHED
+  ACCEPTED
+  ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum RideType {
+  ECONOMY
+  PREMIUM
+  XL
+  POOL
+}
+
+enum NotificationType {
+  RIDE_UPDATE
+  PAYMENT_ALERT
+}
+
+# ── Types ──
+
+type Ride @key(fields: "rideId") {
+  rideId: ID!
+
+  # ── Cross-subgraph references (resolved via User subgraph) ──
+  rider: Rider!
+  driver: Driver
+  vehicle: Vehicle
+
+  # ── Pickup ──
+  pickupLat: Float!
+  pickupLng: Float!
+  pickupAddress: String!
+
+  # ── Dropoff ──
+  dropoffLat: Float!
+  dropoffLng: Float!
+  dropoffAddress: String!
+
+  # ── Ride details ──
+  status: RideStatus!
+  rideType: RideType!
+  estimatedFare: Float
+  actualFare: Float
+  distanceKm: Float
+  durationMinutes: Int
+  surgeMultiplier: Float
+
+  # ── Timestamps ──
+  requestedAt: DateTime!
+  acceptedAt: DateTime
+  pickupAt: DateTime
+  dropoffAt: DateTime
+  cancelledAt: DateTime
+  cancellationReason: String
+
+  # ── Nested owned entities ──
+  route: RideRoute
+}
+
+type RideRoute {
+  routeId: ID!
+  ride: Ride!
+  waypoints: JSON
+  encodedPolyline: String
+  totalDistanceKm: Float
+  estimatedDurationMin: Int
+  actualDurationMin: Int
+}
+
+type Notification {
+  notificationId: ID!
+  user: User!
+  type: NotificationType!
+  title: String!
+  body: String!
+  isRead: Boolean!
+  sentAt: DateTime!
+}
+
+# ── Stub types (owned by other subgraphs) ──
+
+type Rider @key(fields: "riderId") {
+  riderId: ID!
+}
+
+type Driver @key(fields: "driverId") {
+  driverId: ID!
+}
+
+type Vehicle @key(fields: "vehicleId", resolvable: false) {
+  vehicleId: ID!
+}
+
+type User @key(fields: "userId", resolvable: false) {
+  userId: ID!
+}
+
+# ── Extend Rider with rides (contributed field) ──
+
+extend type Rider {
+  """All rides this rider has taken"""
+  rides(limit: Int = 20, offset: Int = 0): [Ride!]!
+}
+
+extend type Driver {
+  """All trips this driver has fulfilled"""
+  trips(limit: Int = 20, offset: Int = 0): [Ride!]!
+}
+
+# ── Queries ──
+
+type Query {
+  """Look up a ride by ID"""
+  ride(rideId: ID!): Ride
+
+  """Get active ride for a rider (if any)"""
+  activeRide(riderId: ID!): Ride
+
+  """Ride history for a rider"""
+  rideHistory(riderId: ID!, limit: Int = 20, offset: Int = 0): [Ride!]!
+
+  """Notifications for a user"""
+  notifications(userId: ID!, unreadOnly: Boolean = false, limit: Int = 20): [Notification!]!
+}
+
+scalar DateTime
+scalar JSON

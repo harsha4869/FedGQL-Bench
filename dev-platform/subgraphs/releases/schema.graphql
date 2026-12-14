@@ -1,0 +1,49 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Repository @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Tag @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Release @key(fields: "id") {
+  id: ID!
+  repository: Repository!
+  tag: Tag
+  author: User
+  name: String
+  body: String
+  isDraft: Boolean
+  isPrerelease: Boolean
+  targetCommitish: String
+  createdAt: String!
+  publishedAt: String
+  updatedAt: String!
+
+  assets: [ReleaseAsset!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type ReleaseAsset {
+  id: ID!
+  name: String!
+  sizeBytes: Int!
+  downloadCount: Int
+  contentType: String
+  storageUrl: String
+  createdAt: String!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  release(id: ID!): Release
+  releases(repoId: ID!, limit: Int = 10): [Release!]!
+}

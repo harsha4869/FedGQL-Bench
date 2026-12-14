@@ -1,0 +1,90 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+scalar Date
+scalar Decimal
+
+# ── Enums ───────────────────────────────────────────────────
+enum PayType          { SALARY HOURLY }
+enum PayFrequency     { WEEKLY BIWEEKLY SEMIMONTHLY MONTHLY }
+enum FilingStatus     { SINGLE MARRIED_JOINT MARRIED_SEPARATE HEAD_OF_HOUSEHOLD }
+enum PayrollRunStatus { DRAFT APPROVED PROCESSED VOIDED }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type Company      @key(fields: "id", resolvable: false) { id: ID! }
+type User         @key(fields: "id", resolvable: false) { id: ID! }
+type Department   @key(fields: "id", resolvable: false) { id: ID! }
+type JournalEntry @key(fields: "id", resolvable: false) { id: ID! }
+
+# ── Entities ────────────────────────────────────────────────
+
+type Employee @key(fields: "id") {
+  id: ID!
+  company: Company!
+  user: User
+  employeeNumber: String
+  firstName: String!
+  lastName: String!
+  hireDate: Date!
+  terminationDate: Date
+  department: Department
+  payType: PayType
+  payRate: Decimal
+  payFrequency: PayFrequency
+  filingStatus: FilingStatus
+  allowances: Int!
+  isActive: Boolean!
+  payrollHistory(taxYear: Int): [PayrollRunLine!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type PayrollRun @key(fields: "id") {
+  id: ID!
+  company: Company!
+  payPeriodStart: Date!
+  payPeriodEnd: Date!
+  payDate: Date!
+  status: PayrollRunStatus!
+  totalGross: Decimal!
+  totalTaxes: Decimal!
+  totalDeductions: Decimal!
+  totalNet: Decimal!
+  journalEntry: JournalEntry
+  processedAt: DateTime
+  processedBy: User
+  lines: [PayrollRunLine!]!
+}
+
+type PayrollRunLine {
+  id: ID!
+  payrollRun: PayrollRun!
+  employee: Employee!
+  grossPay: Decimal!
+  federalTax: Decimal!
+  stateTax: Decimal!
+  socialSecurityTax: Decimal!
+  medicareTax: Decimal!
+  otherDeductions: Decimal!
+  netPay: Decimal!
+  hoursWorked: Float
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  employee(id: ID!): Employee
+  employees(companyId: ID!, activeOnly: Boolean = true, departmentId: ID): [Employee!]!
+  payrollRun(id: ID!): PayrollRun
+  payrollRuns(
+    companyId: ID!
+    status: PayrollRunStatus
+    startDate: Date
+    endDate: Date
+    limit: Int = 50
+    offset: Int = 0
+  ): [PayrollRun!]!
+}

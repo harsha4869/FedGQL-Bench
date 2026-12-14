@@ -1,0 +1,26 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key"])
+
+type Seller @key(fields: "sellerId") {
+  sellerId: ID!
+  businessName: String!
+  contactName: String
+  email: String!
+  phone: String
+  website: String
+  addressLine1: String
+  city: String
+  state: String
+  zipCode: String
+  country: String!
+  commissionRate: Float!
+  rating: Float!
+  isVerified: Boolean!
+  isActive: Boolean!
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Query {
+  seller(sellerId: ID!): Seller
+  sellers(isVerified: Boolean, isActive: Boolean): [Seller!]!
+}

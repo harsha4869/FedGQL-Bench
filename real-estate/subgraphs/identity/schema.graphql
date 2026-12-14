@@ -1,0 +1,57 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable"])
+
+type User @key(fields: "id") {
+  id: ID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  fullName: String!
+  phone: String
+  profilePhoto: String
+  userType: UserType!
+  isVerified: Boolean!
+  agentProfile: Agent
+  createdAt: String!
+  updatedAt: String
+  isDeleted: Boolean!
+}
+
+type Agent @key(fields: "id") {
+  id: ID!
+  user: User!
+  licenseNumber: String!
+  licenseState: String!
+  brokerage: Brokerage
+  bio: String
+  specializations: [String!]
+  yearsExperience: Int
+  avgRating: Float
+  totalReviews: Int!
+  totalSales: Int!
+  createdAt: String!
+  isDeleted: Boolean!
+}
+
+type Brokerage @key(fields: "id") {
+  id: ID!
+  name: String!
+  logoUrl: String
+  phone: String
+  website: String
+  address: String
+  city: String
+  state: String
+  zipCode: String
+  agents: [Agent!]!
+  createdAt: String!
+  isDeleted: Boolean!
+}
+
+enum UserType { BUYER SELLER AGENT ADMIN }
+
+type Query {
+  user(id: ID!): User
+  agent(id: ID!): Agent
+  brokerage(id: ID!): Brokerage
+  searchAgents(city: String, state: String, minRating: Float): [Agent!]!
+}

@@ -1,0 +1,17 @@
+run                                                 n  match%  match  differ
+GLM-4-9B-0414__cot                                800   16.4%    131     669
+GLM-4-9B-0414__few_shot                           800   24.2%    194     606
+GLM-4-9B-0414__react                              800    6.1%     49     751
+GLM-4-9B-0414__zero_shot                          800   14.2%    114     686
+Llama-3.1-8B-Instruct__cot                        800   21.0%    168     632
+Llama-3.1-8B-Instruct__few_shot                   800   29.2%    234     566
+Llama-3.1-8B-Instruct__react                      800   10.2%     82     718
+Llama-3.1-8B-Instruct__zero_shot                  800   17.4%    139     661
+Ministral-3-8B-Instruct-2512__cot                 800   29.4%    235     565
+Ministral-3-8B-Instruct-2512__few_shot            800   46.5%    372     428
+Ministral-3-8B-Instruct-2512__react               800   16.6%    133     667
+Ministral-3-8B-Instruct-2512__zero_shot           800   18.5%    148     652
+Qwen3.5-9B__cot                                   800   15.8%    126     674
+Qwen3.5-9B__few_shot                              800   52.9%    423     377
+Qwen3.5-9B__react                                 800   38.0%    304     496
+Qwen3.5-9B__zero_shot                             800    3.0%     24     776

@@ -1,0 +1,91 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable", "@external"])
+
+# ─── Enums ───────────────────────────────────────────────
+enum CollaboratorPermission { NONE READ TRIAGE WRITE MAINTAIN ADMIN }
+
+# ─── Stubs ───────────────────────────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+type Team @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ─── Entities ────────────────────────────────────────────
+type Repository @key(fields: "id") {
+  id: ID!
+  owner: User!
+  name: String!
+  fullName: String!
+  description: String
+  homepage: String
+  defaultBranch: String
+  isPrivate: Boolean
+  isFork: Boolean
+  forkedFrom: Repository
+  isTemplate: Boolean
+  isArchived: Boolean
+  isDisabled: Boolean
+  hasIssues: Boolean
+  hasProjects: Boolean
+  hasWiki: Boolean
+  hasDownloads: Boolean
+  hasDiscussions: Boolean
+  sizeKb: Int
+  starsCount: Int
+  forksCount: Int
+  openIssuesCount: Int
+  watchersCount: Int
+  pushedAt: String
+  createdAt: String!
+  updatedAt: String!
+  deletedAt: String
+
+  # Relations
+  languages: [RepoLanguage!]!
+  topics: [String!]!
+  settings: RepoSettings
+  collaborators: [Collaborator!]!
+  teamAccess: [TeamRepoAccess!]!
+}
+
+# ─── Types ───────────────────────────────────────────────
+type RepoLanguage {
+  id: ID!
+  language: String!
+  bytes: Int!
+  percentage: Float!
+  isPrimary: Boolean
+}
+
+type RepoSettings {
+  allowSquashMerge: Boolean
+  allowMergeCommit: Boolean
+  allowRebaseMerge: Boolean
+  deleteBranchOnMerge: Boolean
+  allowAutoMerge: Boolean
+  requireSignedCommits: Boolean
+  updatedAt: String!
+}
+
+type Collaborator {
+  id: ID!
+  user: User!
+  permission: CollaboratorPermission!
+  invitedBy: User
+  createdAt: String!
+}
+
+type TeamRepoAccess {
+  id: ID!
+  team: Team!
+  permission: CollaboratorPermission!
+}
+
+# ─── Queries ─────────────────────────────────────────────
+type Query {
+  repository(id: ID!): Repository
+  repositoryByName(owner: String!, name: String!): Repository
+  repositories(limit: Int = 20, offset: Int = 0): [Repository!]!
+}

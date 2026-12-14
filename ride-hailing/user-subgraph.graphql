@@ -1,0 +1,100 @@
+# ─────────────────────────────────────────────────
+# User Subgraph
+# Owns: User, Rider, Driver, Vehicle
+# Team: Identity & Onboarding
+# ─────────────────────────────────────────────────
+
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Enums ──
+
+enum DriverStatus {
+  ONLINE
+  OFFLINE
+  ON_TRIP
+}
+
+enum VehicleType {
+  ECONOMY
+  PREMIUM
+  XL
+}
+
+# ── Types ──
+
+type User @key(fields: "userId") {
+  userId: ID!
+  name: String!
+  email: String!
+  phone: String!
+  profilePicUrl: String
+  rating: Float
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  isActive: Boolean!
+
+  """Rider profile (null if user has never registered as a rider)"""
+  rider: Rider
+
+  """Driver profile (null if user has never registered as a driver)"""
+  driver: Driver
+
+}
+
+type Rider @key(fields: "riderId") {
+  riderId: ID!
+  user: User!
+  homeAddress: String
+  workAddress: String
+  preferredPaymentId: ID
+  totalRides: Int!
+  riderRating: Float
+}
+
+type Driver @key(fields: "driverId") {
+  driverId: ID!
+  user: User!
+  licenseNumber: String!
+  licenseExpiry: String!
+  status: DriverStatus!
+  driverRating: Float
+  totalTrips: Int!
+  acceptanceRate: Float
+  isVerified: Boolean!
+
+  """Currently registered vehicle"""
+  vehicle: Vehicle
+}
+
+type Vehicle @key(fields: "vehicleId") {
+  vehicleId: ID!
+  driver: Driver!
+  make: String!
+  model: String!
+  year: Int!
+  color: String!
+  licensePlate: String!
+  vehicleType: VehicleType!
+  capacity: Int!
+  insuranceNumber: String
+  isActive: Boolean!
+}
+
+# ── Queries ──
+
+type Query {
+  """Look up a user by ID"""
+  user(userId: ID!): User
+
+  """Look up a driver by ID"""
+  driver(driverId: ID!): Driver
+
+  """Look up a rider by ID"""
+  rider(riderId: ID!): Rider
+
+  """Find nearby online drivers within a radius (km)"""
+  nearbyDrivers(lat: Float!, lng: Float!, radiusKm: Float!): [Driver!]!
+}
+
+scalar DateTime

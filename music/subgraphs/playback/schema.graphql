@@ -1,0 +1,277 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.7", import: ["@key", "@shareable", "@external", "@requires", "@provides"])
+
+type Query {
+  playHistory(userId: ID!, limit: Int = 20, offset: Int = 0): [PlayHistory!]!
+  playQueue(userId: ID!): [PlayQueue!]!
+  radioStation(id: ID!): RadioStation
+  radioStations(userId: ID!): [RadioStation!]!
+  groupSession(id: ID!): GroupSession
+  groupSessions(userId: ID!): [GroupSession!]!
+  savedTracks(userId: ID!): [SavedTrack!]!
+  savedAlbums(userId: ID!): [SavedAlbum!]!
+  savedPodcasts(userId: ID!): [SavedPodcast!]!
+  episodeProgress(userId: ID!): [EpisodeProgress!]!
+  offlineDownloads(userId: ID!, deviceId: ID): [OfflineDownload!]!
+}
+
+type User @key(fields: "id") {
+  id: ID!
+  playHistory: [PlayHistory!]!
+  playQueue: [PlayQueue!]!
+  savedTracks: [SavedTrack!]!
+  savedAlbums: [SavedAlbum!]!
+  savedPodcasts: [SavedPodcast!]!
+  offlineDownloads: [OfflineDownload!]!
+  radioStations: [RadioStation!]!
+  groupSessions: [GroupSession!]!
+  groupSessionMemberships: [GroupSessionMember!]!
+  episodeProgress: [EpisodeProgress!]!
+}
+
+type Device @key(fields: "id") {
+  id: ID!
+  playHistory: [PlayHistory!]!
+  offlineDownloads: [OfflineDownload!]!
+}
+
+type Track @key(fields: "id") {
+  id: ID!
+  durationMs: Int! @external
+  playHistory: [PlayHistory!]!
+  savedBy: [SavedTrack!]!
+  queueEntries: [PlayQueue!]!
+  offlineDownloads: [OfflineDownload!]!
+  radioStations: [RadioStation!]!
+  groupSessionQueue: [GroupSessionQueue!]!
+  averageCompletionRate: Float @requires(fields: "durationMs")
+}
+
+type Artist @key(fields: "id") {
+  id: ID!
+}
+
+type Release @key(fields: "id") {
+  id: ID!
+  savedBy: [SavedAlbum!]!
+}
+
+type Playlist @key(fields: "id") {
+  id: ID!
+  playHistory: [PlayHistory!]!
+  radioStations: [RadioStation!]!
+}
+
+type Podcast @key(fields: "id") {
+  id: ID!
+  savedBy: [SavedPodcast!]!
+}
+
+type Episode @key(fields: "id") {
+  id: ID!
+  playHistory: [PlayHistory!]!
+  progress: [EpisodeProgress!]!
+}
+
+type PlayHistory {
+  id: ID!
+  userId: ID!
+  user: User!
+  trackId: ID!
+  track: Track!
+  playedAt: String!
+  durationPlayed: Int!
+  contextType: String
+  deviceId: ID
+  device: Device
+  shuffle: Boolean!
+  skipped: Boolean!
+
+  albumContext: PlayHistoryAlbumContext
+  playlistContext: PlayHistoryPlaylistContext
+  artistContext: PlayHistoryArtistContext
+  searchContext: PlayHistorySearchContext
+  radioContext: PlayHistoryRadioContext
+  podcastContext: PlayHistoryPodcastContext
+  queueContext: PlayHistoryQueueContext
+}
+
+type PlayHistoryAlbumContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  releaseId: ID!
+  release: Release!
+}
+
+type PlayHistoryPlaylistContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  playlistId: ID!
+  playlist: Playlist!
+}
+
+type PlayHistoryArtistContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  artistId: ID!
+  artist: Artist!
+}
+
+type PlayHistorySearchContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  searchId: ID!
+  search: SearchHistory!
+}
+
+type PlayHistoryRadioContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  radioStationId: ID!
+  radioStation: RadioStation!
+}
+
+type PlayHistoryPodcastContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  podcastId: ID!
+  podcast: Podcast!
+}
+
+type PlayHistoryQueueContext {
+  playId: ID!
+  playHistory: PlayHistory!
+  queueId: ID!
+  queue: PlayQueue!
+}
+
+type PlayQueue {
+  id: ID!
+  userId: ID!
+  user: User!
+  trackId: ID!
+  track: Track!
+  position: Int!
+  sourceType: String!
+  sourcePlaylistId: ID
+  sourcePlaylist: Playlist
+  sourceReleaseId: ID
+  sourceRelease: Release
+  sourceStationId: ID
+  sourceStation: RadioStation
+  addedAt: String!
+}
+
+type SavedTrack {
+  userId: ID!
+  user: User!
+  trackId: ID!
+  track: Track!
+  savedAt: String!
+}
+
+type SavedAlbum {
+  userId: ID!
+  user: User!
+  releaseId: ID!
+  release: Release!
+  savedAt: String!
+}
+
+type SavedPodcast {
+  userId: ID!
+  user: User!
+  podcastId: ID!
+  podcast: Podcast!
+  savedAt: String!
+}
+
+type EpisodeProgress {
+  userId: ID!
+  user: User!
+  episodeId: ID!
+  episode: Episode!
+  progressMs: Int!
+  completed: Boolean!
+  updatedAt: String!
+}
+
+type OfflineDownload {
+  id: ID!
+  userId: ID!
+  user: User!
+  deviceId: ID!
+  device: Device!
+  trackId: ID!
+  track: Track!
+  audioFileId: ID!
+  audioFile: TrackAudioFile!
+  downloadedAt: String!
+  expiresAt: String
+}
+
+type RadioStation @key(fields: "id") {
+  id: ID!
+  userId: ID!
+  user: User!
+  name: String
+  seedTrackId: ID
+  seedTrack: Track
+  seedArtistId: ID
+  seedArtist: Artist
+  seedGenreId: Int
+  seedGenre: Genre
+  seedPlaylistId: ID
+  seedPlaylist: Playlist
+  createdAt: String!
+  updatedAt: String!
+
+}
+
+type GroupSession @key(fields: "id") {
+  id: ID!
+  hostUserId: ID!
+  hostUser: User!
+  name: String
+  isActive: Boolean!
+  createdAt: String!
+  endedAt: String
+
+  members: [GroupSessionMember!]!
+  queue: [GroupSessionQueue!]!
+}
+
+type GroupSessionMember {
+  id: ID!
+  sessionId: ID!
+  session: GroupSession!
+  userId: ID!
+  user: User!
+  joinedAt: String!
+  leftAt: String
+}
+
+type GroupSessionQueue {
+  id: ID!
+  sessionId: ID!
+  session: GroupSession!
+  trackId: ID!
+  track: Track!
+  addedBy: ID
+  addedByUser: User
+  position: Int!
+  addedAt: String!
+}
+
+type TrackAudioFile @key(fields: "id") {
+  id: ID!
+  offlineDownloads: [OfflineDownload!]!
+}
+
+type Genre @key(fields: "id") {
+  id: ID!
+}
+
+type SearchHistory @key(fields: "id") {
+  id: ID!
+}

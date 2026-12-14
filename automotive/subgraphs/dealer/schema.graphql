@@ -1,0 +1,116 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0", import: ["@key", "@shareable"])
+
+# ── Stubs ──────────────────────────────────────────────────
+
+type Vehicle @key(fields: "vehicleId", resolvable: false) {
+  vehicleId: ID!
+}
+
+type Platform @key(fields: "platformId", resolvable: false) {
+  platformId: ID!
+}
+
+# ── Enums ──────────────────────────────────────────────────
+
+enum DealerType {
+  AUTHORIZED
+  FLAGSHIP
+  ONLINE
+  SERVICE_ONLY
+}
+
+enum StaffRole {
+  SALESPERSON
+  SALES_MANAGER
+  SERVICE_ADVISOR
+  TECHNICIAN
+  PARTS_SPECIALIST
+  GENERAL_MANAGER
+  FINANCE_MANAGER
+}
+
+enum BayType {
+  GENERAL
+  EXPRESS
+  BODY_SHOP
+  EV_CERTIFIED
+  ALIGNMENT
+  PAINT
+}
+
+enum LotStatus {
+  IN_TRANSIT
+  AVAILABLE
+  RESERVED
+  SOLD
+  RETURNED
+}
+
+# ── Entities ───────────────────────────────────────────────
+
+type Dealer @key(fields: "dealerId") {
+  dealerId: ID!
+  name: String!
+  city: String!
+  state: String
+  country: String!
+  phone: String
+  email: String
+  type: DealerType!
+  isActive: Boolean!
+  staff: [Staff!]!
+  serviceBays: [ServiceBay!]!
+  inventory: [DealerInventory!]!
+}
+
+type Staff @key(fields: "staffId") {
+  staffId: ID!
+  dealer: Dealer!
+  firstName: String!
+  lastName: String!
+  role: StaffRole!
+  email: String
+  phone: String
+  hireDate: String
+  isActive: Boolean!
+  certifications: [TechCertification!]!
+}
+
+type TechCertification {
+  certId: ID!
+  staff: Staff!
+  certName: String!
+  certBody: String
+  issuedDate: String!
+  expiryDate: String
+  platform: Platform
+}
+
+type ServiceBay @key(fields: "bayId") {
+  bayId: ID!
+  dealer: Dealer!
+  bayNumber: String!
+  bayType: BayType!
+  isActive: Boolean!
+}
+
+type DealerInventory {
+  dealer: Dealer!
+  vehicle: Vehicle!
+  receivedDate: String!
+  listPrice: Float!
+  markdownPrice: Float
+  lotStatus: LotStatus!
+  daysInInventory: Int!
+}
+
+# ── Queries ────────────────────────────────────────────────
+
+type Query {
+  dealer(dealerId: ID!): Dealer
+  dealers(country: String, type: DealerType, isActive: Boolean): [Dealer!]!
+  staff(staffId: ID!): Staff
+  staffByDealer(dealerId: ID!, role: StaffRole): [Staff!]!
+  serviceBay(bayId: ID!): ServiceBay
+  dealerInventory(dealerId: ID!, lotStatus: LotStatus): [DealerInventory!]!
+}

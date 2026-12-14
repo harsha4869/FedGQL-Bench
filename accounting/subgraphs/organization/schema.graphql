@@ -1,0 +1,86 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.0",
+  import: ["@key", "@shareable", "@external", "@requires"])
+
+scalar DateTime
+
+# ── Enums ───────────────────────────────────────────────────
+enum EntityType   { SOLE_PROP LLC S_CORP C_CORP PARTNERSHIP NONPROFIT }
+enum CompanyRole  { OWNER ADMIN BOOKKEEPER ACCOUNTANT VIEWER }
+
+# ── Entity stubs (owned elsewhere) ──────────────────────────
+type User @key(fields: "id", resolvable: false) {
+  id: ID!
+}
+
+# ── Entities ────────────────────────────────────────────────
+
+type Company @key(fields: "id") {
+  id: ID!
+  name: String!
+  legalName: String
+  ein: String
+  entityType: EntityType
+  industryCode: String
+  fiscalYearEndMonth: Int!
+  fiscalYearEndDay: Int!
+  currencyCode: String!
+  address: Address
+  members: [CompanyMembership!]!
+  departments: [Department!]!
+  classes: [Class!]!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Department @key(fields: "id") {
+  id: ID!
+  company: Company!
+  name: String!
+  parent: Department
+  children: [Department!]!
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Class @key(fields: "id") {
+  id: ID!
+  company: Company!
+  name: String!
+  parent: Class
+  children: [Class!]!
+  isActive: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# ── Supporting types ────────────────────────────────────────
+
+type CompanyMembership {
+  id: ID!
+  company: Company!
+  user: User!
+  role: CompanyRole!
+  invitedBy: User
+  invitedAt: DateTime!
+  acceptedAt: DateTime
+  isActive: Boolean!
+}
+
+type Address @shareable {
+  line1: String
+  line2: String
+  city: String
+  state: String
+  zipCode: String
+  country: String!
+}
+
+# ── Queries ─────────────────────────────────────────────────
+
+type Query {
+  company(id: ID!): Company
+  myCompanies: [Company!]!
+  department(id: ID!): Department
+  class(id: ID!): Class
+}
